@@ -1,3 +1,5 @@
+import { completarUtm } from '../lib/origen-trafico.js';
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -37,9 +39,27 @@ export default async function handler(req, res) {
     }
     try {
       const u = new URL(pageUrl);
-      const last = u.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(Boolean).pop();
+      // Solo páginas de la web: con un referrer externo (buscador, IA, correo)
+      // el path no es una página de EB ("/search" de Bing acababa en pagina:search).
+      if (!/(^|\.)eventosbarcelona\.com$/i.test(u.hostname)) return '';
+      const last = u.pathname.replace(/^\/+|\/+$/g, '').split('/').filter(s => s && s !== 'en' && s !== 'es').pop();
       return last || '';
     } catch { return ''; }
+  };
+  // Campos utm_* y landing_page del contacto desde el `origen` que manda
+  // eb-form.js. Sin UTM, utm_source/utm_medium se deducen del referrer o del
+  // click id (lib/origen-trafico.js). landing_page llega como path de la web.
+  const buildUtmCustomFields = (raw) => {
+    if (!raw || typeof raw !== 'object') return [];
+    const origen = completarUtm({
+      utm_source: raw.utm_source, utm_medium: raw.utm_medium, utm_campaign: raw.utm_campaign,
+      utm_term: raw.utm_term, utm_content: raw.utm_content, ref: raw.ref, click: raw.click
+    });
+    const fields = ['utm_source', 'utm_medium', 'utm_campaign', 'utm_term', 'utm_content']
+      .filter(k => origen[k]).map(k => ({ key: k, field_value: String(origen[k]).slice(0, 200) }));
+    const landing = String(raw.landing_page || '');
+    if (landing.charAt(0) === '/') fields.push({ key: 'landing_page', field_value: ('https://eventosbarcelona.com' + landing).slice(0, 500) });
+    return fields;
   };
   const postContactNote = async (contactId, body) => {
     if (!contactId || !body) return;
@@ -247,7 +267,8 @@ export default async function handler(req, res) {
         // En este webhook genérico solo los rellenamos cuando sabemos que es Cliente.
         ...(isInscripcion ? [] : [
           { key: 'contact_type', field_value: 'Cliente' },
-          { key: 'contact_score', field_value: 'COLD' }
+          { key: 'contact_score', field_value: 'COLD' },
+          ...buildUtmCustomFields(raw.origen)
         ])
       ]
     };
@@ -299,6 +320,12 @@ export default async function handler(req, res) {
       const noteLines = ['📍 Origen del lead'];
       if (pageUrl) noteLines.push(`Página: ${pageUrl}`);
       if (formName) noteLines.push(`Form: ${formName}`);
+      const o = raw.origen && typeof raw.origen === 'object' ? raw.origen : null;
+      if (o && String(o.landing_page || '').charAt(0) === '/') noteLines.push(`Landing: https://eventosbarcelona.com${o.landing_page}`);
+      if (o && o.ref) noteLines.push(`Llegó desde: ${o.ref === '(none)' ? 'sin referrer (directo)' : o.ref}`);
+      if (o && o.click) noteLines.push(`Anuncio: ${o.click}`);
+      const fuente = o ? completarUtm(o) : null;
+      if (fuente && fuente.utm_source) noteLines.push(`Fuente: ${fuente.utm_source} / ${fuente.utm_medium || '-'}${fuente.utm_deducido ? ' (deducida)' : ''}`);
       if (mensaje) noteLines.push(`Mensaje del cliente: ${mensaje}`);
       if (showSolicitado) noteLines.push(`Show solicitado: ${showSolicitado}`);
       if (fechaEventoTxt) noteLines.push(`Fecha del evento: ${fechaEventoTxt}`);

@@ -607,8 +607,16 @@ function captureOriginInfo() {
     utm_campaign: params.get('utm_campaign') || '',
     utm_content: params.get('utm_content') || '',
     utm_term: params.get('utm_term') || '',
-    fromParam: params.get('from') || params.get('origin') || params.get('genero') || ''
+    fromParam: params.get('from') || params.get('origin') || params.get('genero') || '',
+    ref: '',
+    click: params.get('click') || ['gclid', 'gbraid', 'wbraid', 'msclkid', 'fbclid', 'li_fat_id', 'ttclid'].find(k => params.has(k)) || ''
   };
+  // Web de la que llegó la visita, para deducir utm_source/utm_medium sin UTM.
+  // Desde la web la pasa eb-form.js (?ref=): aquí el referrer solo dice
+  // "eventosbarcelona.com". Si se entra directo al form, vale su propio referrer.
+  const vieneDeLaWeb = params.has('skip') || params.has('landing_page');
+  if (params.get('ref')) info.ref = params.get('ref');
+  else if (!vieneDeLaWeb && !/(^|\.)eventosbarcelona\.com$/.test(referrerHost)) info.ref = referrerHost || '(none)';
   // Fallback UTM entre páginas: el snippet WP EB-UTM-TRACKING guarda las UTMs
   // de la primera landing en sessionStorage.eb_utm. Solo existe si el form se
   // sirve en el mismo origen que la web; desde la web llegan por la URL.
