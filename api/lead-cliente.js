@@ -1,3 +1,5 @@
+import { completarUtm } from '../lib/origen-trafico.js';
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -59,13 +61,20 @@ export default async function handler(req, res) {
       .filter(k => origen[k]).map(k => `${k}=${origen[k]}`);
     if (utms.length) lines.push(`UTM: ${utms.join(', ')}`);
     if (origen.fromParam) lines.push(`From: ${origen.fromParam}`);
+    if (origen.ref) lines.push(`Llegó desde: ${origen.ref === '(none)' ? 'sin referrer (directo)' : origen.ref}`);
+    if (origen.click) lines.push(`Anuncio: ${origen.click}`);
+    const c = completarUtm(origen);
+    if (c.utm_deducido) lines.push(`Fuente deducida: ${c.utm_source} / ${c.utm_medium}`);
     return lines.length > 1 ? lines.join('\n') : '';
   };
   // Custom fields UTM estructurados en GHL (creados 2026-07-22 via A15).
   // Cada key coincide con el fieldKey del custom field (contact.<key>) creado
   // por API — GHL acepta `key` en el mismo formato que los picklists (contact_*).
-  const buildUtmCustomFields = (origen) => {
-    if (!origen || typeof origen !== 'object') return [];
+  // Sin UTM en la URL, utm_source/utm_medium se deducen del referrer o del
+  // click id (lib/origen-trafico.js), como hace GA4.
+  const buildUtmCustomFields = (raw) => {
+    if (!raw || typeof raw !== 'object') return [];
+    const origen = completarUtm(raw);
     const fields = [];
     const map = {
       utm_source: 'utm_source',

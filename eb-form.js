@@ -137,7 +137,26 @@ function ebSubmit(form){
   // Primera página de la web en esta visita (el snippet la guarda en eb_utm):
   // sin ella el form completo solo ve su propia URL.
   var landing=d.landing_page||utm.landing_page;
+  // Web de la que llegó la visita y click id de anuncios: con ellos Mainproyect
+  // deduce utm_source/utm_medium cuando no hay UTM (google / organic, chatgpt.com
+  // / ai, directo...). El snippet los guarda en la primera página (eb_ref,
+  // eb_click). Si aún no ha corrido, un referrer externo aquí significa que
+  // esta es la primera página de la visita.
+  var ref=d.eb_ref||utm.eb_ref||'';
+  var refHost='';
+  try{ refHost=document.referrer?new URL(document.referrer).hostname:''; }catch(e){}
+  var refInterno=/(^|\.)eventosbarcelona\.com$/.test(refHost);
+  if(!ref && !refInterno) ref=refHost||'(none)';
+  // Sin referrer de la propia web, esta es la primera página: es la landing.
+  if(!landing && !refInterno) landing=location.pathname;
   if(landing) params+='&landing_page='+encodeURIComponent(landing);
+  var click=d.eb_click||utm.eb_click||'';
+  if(!click){
+    var qsClick=new URLSearchParams(location.search);
+    ['gclid','gbraid','wbraid','msclkid','fbclid','li_fat_id','ttclid'].some(function(k){ return qsClick.has(k)&&(click=k); });
+  }
+  if(ref) params+='&ref='+encodeURIComponent(ref);
+  if(click) params+='&click='+encodeURIComponent(click);
   if(tipo==='artista'||tipo==='proveedor'){
     // No pasamos &type= para que la primera pantalla del form completo sea
     // siempre el selector artista/proveedor (decisión Phil 2026-05-08).
@@ -185,15 +204,14 @@ function ebSubmit(form){
     // página /contacto/. Se manda al webhook como hidden info y se persiste
     // en sessionStorage por si después abandona el wizard.
     var qs=new URLSearchParams(location.search);
+    var sinIdioma=function(s){return s&&s!=='en'&&s!=='es';};
     var originSlug=qs.get('from')||qs.get('origin')||'';
-    if(!originSlug && document.referrer){
-      try{
-        var u=new URL(document.referrer);
-        if(u.hostname.indexOf('eventosbarcelona.com')>=0){
-          originSlug=u.pathname.split('/').filter(function(s){return s&&s!=='en'&&s!=='es';}).pop()||'';
-        }
-      }catch(e){}
+    if(!originSlug && refInterno){
+      try{ originSlug=new URL(document.referrer).pathname.split('/').filter(sinIdioma).pop()||''; }catch(e){}
     }
+    // Sin CTA ni página anterior de la web, el lead vino a esta misma página
+    // (el mini-form también está en las landings y en /contacto/).
+    if(!originSlug) originSlug=location.pathname.split('/').filter(sinIdioma).pop()||'';
     // El form completo no puede leer este referrer (otro subdominio): se lo
     // pasamos para que el contacto lleve también pagina:<slug>.
     if(originSlug) params+='&from='+encodeURIComponent(originSlug);
@@ -218,7 +236,19 @@ function ebSubmit(form){
           show_solicitado:showTitulo,
           origen_pagina:originSlug
         },
-        page_url:document.referrer||location.href,
+        // Origen para los campos utm_* y landing_page de GHL: si el lead no
+        // termina el formulario completo, es lo único que queda.
+        origen:{
+          utm_source:d.utm_source||utm.utm_source||'',
+          utm_medium:d.utm_medium||utm.utm_medium||'',
+          utm_campaign:d.utm_campaign||utm.utm_campaign||'',
+          utm_content:d.utm_content||utm.utm_content||'',
+          utm_term:d.utm_term||utm.utm_term||'',
+          landing_page:landing||'',
+          ref:ref,
+          click:click
+        },
+        page_url:refInterno?document.referrer:location.href,
         privacidad_aceptada:'Si',
         lang:isEn?'en':'es'
       })
