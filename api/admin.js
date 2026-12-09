@@ -853,6 +853,53 @@ async function deleteProposal(req, res, env) {
   return res.status(200).json({ success: true, id, pdf_deleted: !!pdfPath });
 }
 
+// Borrado masivo desde el admin (casillas de la lista de Propuestas). Lo mismo
+// que deleteProposal, pero para varias a la vez y en dos llamadas a Supabase
+// en vez de tres por propuesta. Body: { ids: [id, ...] }.
+const MAX_BORRADO_MASIVO = 200; // lo que carga la lista (list-proposals limit=200)
+async function deleteProposals(req, res, env) {
+  const raw = req.body && req.body.ids;
+  if (!Array.isArray(raw) || !raw.length) return res.status(400).json({ error: 'Missing ids' });
+  const ids = [...new Set(raw.map(v => String(v || '').trim()))];
+  if (ids.length > MAX_BORRADO_MASIVO) {
+    return res.status(400).json({ error: `Máximo ${MAX_BORRADO_MASIVO} propuestas por borrado` });
+  }
+  // Sin comas, comillas ni paréntesis: van dentro de id=in.(...)
+  if (ids.some(id => !/^[A-Za-z0-9_-]{1,64}$/.test(id))) return res.status(400).json({ error: 'id inválido' });
+
+  const sbHeaders = {
+    apikey: env.SUPABASE_KEY,
+    Authorization: `Bearer ${env.SUPABASE_KEY}`,
+    'Content-Type': 'application/json'
+  };
+
+  // 1. Borrar las filas y quedarse con lo borrado (pdf_path incluido)
+  const del = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/proposals?id=in.(${ids.join(',')})&select=id,pdf_path`,
+    { method: 'DELETE', headers: { ...sbHeaders, Prefer: 'return=representation' } }
+  );
+  if (!del.ok) return res.status(del.status).json({ error: await del.text() });
+  const borradas = await del.json();
+
+  // 2. Borrar sus PDF del bucket en una sola llamada (best-effort)
+  const pdfs = borradas.map(p => p.pdf_path).filter(Boolean);
+  if (pdfs.length) {
+    try {
+      await fetch(`${env.SUPABASE_URL}/storage/v1/object/propuestas-pdf`, {
+        method: 'DELETE', headers: sbHeaders, body: JSON.stringify({ prefixes: pdfs })
+      });
+    } catch (e) { /* no bloquea: las filas ya están borradas */ }
+  }
+
+  const hechas = new Set(borradas.map(p => p.id));
+  return res.status(200).json({
+    success: true,
+    deleted: borradas.length,
+    not_found: ids.filter(id => !hechas.has(id)),
+    pdf_deleted: pdfs.length
+  });
+}
+
 // Duplica una propuesta: crea una copia nueva (id fresco que genera Postgres)
 // con todo el contenido, pero status='revision' y sin datos de aprobación/PDF.
 // Mantiene client + ghl_contact_id/opportunity_id → la copia es una NUEVA
@@ -3696,6 +3743,7 @@ export default async function handler(req, res) {
       if (action === 'create-show-from-artista') return createShowFromArtista(req, res, env);
       if (action === 'import-artista-from-ghl') return importArtistaFromGhl(req, res, env);
       if (action === 'delete-proposal') return deleteProposal(req, res, env);
+      if (action === 'delete-proposals') return deleteProposals(req, res, env);
       if (action === 'duplicate-proposal') return duplicateProposal(req, res, env);
       if (action === 'ensure-proposal-for-lead') return ensureProposalForLead(req, res, env);
       if (action === 'init-opp-proposal') return initOppProposal(req, res, env);
@@ -3706,7 +3754,7 @@ export default async function handler(req, res) {
     }
     return res.status(400).json({
       error: 'Unknown action',
-      hint: 'GET list-artistas|list-proposals|proposal-views|ghl-lost-proposals|get-artista-detail|shows-pending|list-banco | POST link-show-to-artista|set-show-artistas|review-show|edit-show|add-show|delete-show|upload-show-image|upload-banco-image|delete-banco-image|upload-artista-photo|set-show-images|toggle-favorite|add-artista|edit-artista|delete-artista|create-show-from-artista|delete-proposal|duplicate-proposal|set-proposal-outcome|ensure-proposal-for-lead|init-opp-proposal'
+      hint: 'GET list-artistas|list-proposals|proposal-views|ghl-lost-proposals|get-artista-detail|shows-pending|list-banco | POST link-show-to-artista|set-show-artistas|review-show|edit-show|add-show|delete-show|upload-show-image|upload-banco-image|delete-banco-image|upload-artista-photo|set-show-images|toggle-favorite|add-artista|edit-artista|delete-artista|create-show-from-artista|delete-proposal|delete-proposals|duplicate-proposal|set-proposal-outcome|ensure-proposal-for-lead|init-opp-proposal'
     });
   } catch (err) {
     return res.status(500).json({ error: err.message });

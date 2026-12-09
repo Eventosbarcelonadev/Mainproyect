@@ -939,6 +939,26 @@
     .p-menu-item--danger:hover { background: var(--crit-bg); }
     .p-row--version { background: #FAF8F5; padding-top: 8px; padding-bottom: 8px; }
 
+    /* Borrado masivo: casilla delante de cada cliente/versión y barra pegada abajo */
+    .p-check { flex: 0 0 16px; width: 16px; height: 16px; margin: 0; accent-color: var(--dark); cursor: pointer; }
+    .p-head-client { display: flex; align-items: center; gap: 12px; }
+    .p-row.is-selected, .p-row.is-selected:hover { background: #F4EFE9; }
+    .p-bulk {
+      position: sticky; bottom: 16px; z-index: 20;
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px 16px;
+      margin-top: 14px; padding: 10px 12px 10px 18px;
+      background: var(--dark); color: #fff; border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(22, 20, 19, .22);
+      font-size: 13px;
+    }
+    .p-bulk-count { font-weight: 600; font-variant-numeric: tabular-nums; }
+    .p-bulk-link { background: none; border: 0; padding: 0; font: inherit; color: rgba(255, 255, 255, .8); cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+    .p-bulk-link:hover { color: #fff; }
+    .p-bulk-link:empty { display: none; }
+    .p-bulk-del { margin-left: auto; background: var(--crit-fg); color: #fff; padding: 8px 14px; font-size: 12.5px; }
+    .p-bulk-del:hover { background: #8F1C13; }
+    .p-bulk-del:disabled { opacity: .6; cursor: progress; }
+
     /* Anchos medios: shows y estado apilados en una columna */
     @media (max-width: 1280px) {
       .p-row { grid-template-columns: minmax(0, 1.2fr) minmax(0, 1.2fr) 130px auto; column-gap: 16px; row-gap: 6px; }
@@ -956,9 +976,10 @@
       .p-row { grid-template-columns: minmax(0, 1fr) auto; row-gap: 10px; padding: 14px; }
       .p-client { grid-column: 1; grid-row: 1; }
       .p-status { grid-column: 2; grid-row: 1; text-align: right; }
-      .p-event { grid-column: 1 / -1; grid-row: 2; padding-left: 56px; }
-      .p-shows { grid-column: 1; grid-row: 3; padding-left: 56px; }
-      .p-actions { grid-column: 1 / -1; grid-row: 4; display: flex; justify-content: flex-start; padding-left: 52px; flex-wrap: wrap; }
+      /* 84 = casilla (16) + hueco (12) + avatar (44) + hueco (12) */
+      .p-event { grid-column: 1 / -1; grid-row: 2; padding-left: 84px; }
+      .p-shows { grid-column: 1; grid-row: 3; padding-left: 84px; }
+      .p-actions { grid-column: 1 / -1; grid-row: 4; display: flex; justify-content: flex-start; padding-left: 80px; flex-wrap: wrap; }
       .p-slot { display: none; }
       .p-title, .p-sub { white-space: normal; }
       .p-date { display: block; }
@@ -1305,6 +1326,13 @@
       <div id="propuestas-loading" class="loading">Cargando…</div>
       <div id="propuestas-empty" class="empty hidden">No hay propuestas.</div>
       <div id="propuestas-table-wrap"></div>
+      <!-- Borrado masivo: aparece al marcar alguna casilla y se queda pegada abajo -->
+      <div id="propuestas-bulk" class="p-bulk hidden" role="region" aria-label="Propuestas seleccionadas">
+        <span id="propuestas-bulk-count" class="p-bulk-count"></span>
+        <button type="button" id="propuestas-bulk-all" class="p-bulk-link"></button>
+        <button type="button" id="propuestas-bulk-clear" class="p-bulk-link">Quitar selección</button>
+        <button type="button" id="propuestas-bulk-del" class="btn p-bulk-del">Eliminar seleccionadas</button>
+      </div>
     </section>
 
     <!-- TAB: BANCO DE IMÁGENES -->
@@ -1648,7 +1676,7 @@
       artistas: { q: '', disciplina: '', review: '', limit: 50, offset: 0, total: 0, items: [] },
       shows: { substatus: 'active', artistaFilter: null, items: [], q: '', category: '', lang: 'es' },
       proveedores: { q: '', statusFilter: '', limit: 50, offset: 0, total: 0, items: [], tipo: 'proveedor' },
-      propuestas: { q: '', status: '', items: [] }
+      propuestas: { q: '', status: '', items: [], selected: new Set() }
     };
     state.artistas.statusFilter = '';
     state.artistas.tipo = 'artista';
@@ -3793,6 +3821,10 @@
       $('propuestas-loading').classList.remove('hidden');
       $('propuestas-empty').classList.add('hidden');
       $('propuestas-table-wrap').innerHTML = '';
+      // Al recargar (búsqueda, filtro o tras borrar) la selección empieza de cero:
+      // así nunca se borra algo marcado que ya no está a la vista.
+      state.propuestas.selected.clear();
+      syncPropuestasSel();
 
       const params = new URLSearchParams();
       if (state.propuestas.q) params.set('q', state.propuestas.q);
@@ -3992,8 +4024,9 @@
 
           // Fila principal (última versión)
           html += `
-            <div data-group="${gi}" class="p-row propuesta-main${n === 0 ? ' is-empty' : ''}${proposalEstado(latest) === 'aprobada' ? ' is-approved' : ''}">
+            <div data-group="${gi}" data-row-id="${escapeHtml(latest.id)}" class="p-row propuesta-main${n === 0 ? ' is-empty' : ''}${proposalEstado(latest) === 'aprobada' ? ' is-approved' : ''}">
               <div class="p-client">
+                <input type="checkbox" class="p-check" data-sel-group="${gi}" aria-label="Seleccionar ${escapeHtml(c.title)}${versions.length > 1 ? ` y sus ${versions.length} versiones` : ''}" title="${versions.length > 1 ? `Selecciona las ${versions.length} versiones` : 'Seleccionar'}">
                 <span class="p-avatar" aria-hidden="true">${escapeHtml(initialsOf(c.title))}${latest.cover_url ? `<img src="${escapeHtml(latest.cover_url)}" alt="" loading="lazy" decoding="async" onerror="this.remove()">` : ''}</span>
                 <div class="p-text">
                   <div class="p-title" title="${escapeHtml(c.title)}">${escapeHtml(c.title)}</div>
@@ -4011,8 +4044,8 @@
           // Versiones anteriores (ocultas por defecto)
           older.forEach(p => {
             html += `
-              <div data-version-of="${gi}" class="p-row p-row--version propuesta-version hidden">
-                <div class="p-client"><span class="p-avatar p-avatar--version" aria-hidden="true">↳</span><div class="p-text"><div class="p-sub">Versión anterior</div></div></div>
+              <div data-version-of="${gi}" data-row-id="${escapeHtml(p.id)}" class="p-row p-row--version propuesta-version hidden">
+                <div class="p-client"><input type="checkbox" class="p-check" data-sel-id="${escapeHtml(p.id)}" aria-label="Seleccionar la versión del ${escapeHtml(fmtCreated(p.created_at))}"><span class="p-avatar p-avatar--version" aria-hidden="true">↳</span><div class="p-text"><div class="p-sub">Versión anterior</div></div></div>
                 <div class="p-event"><div class="p-sub">Creada ${escapeHtml(fmtCreated(p.created_at))}</div></div>
                 <div class="p-shows">${showsPill(countShows(p))}</div>
                 <div class="p-status">${statusPill(p)}${openPill(p)}${opens(p) && proposalEstado(p) !== 'borrador' ? actBtn(p) : ''}</div>
@@ -4025,11 +4058,35 @@
         $('propuestas-table-wrap').innerHTML = `
           <div class="p-list">
             <div class="p-row p-row--head">
-              <div>Cliente</div><div>Evento</div><div>Shows</div><div>Estado</div><div class="p-head-actions">Acciones</div>
+              <div class="p-head-client"><input type="checkbox" class="p-check" id="propuestas-sel-all" aria-label="Seleccionar todas" title="Seleccionar todas">Cliente</div><div>Evento</div><div>Shows</div><div>Estado</div><div class="p-head-actions">Acciones</div>
             </div>
             ${rowsHtml}
           </div>
         `;
+
+        // Casillas para el borrado masivo. La de la fila de un cliente marca todas sus
+        // versiones; la de una versión anterior, solo esa (ver syncPropuestasSel).
+        state.propuestas.groupIds = groups.map(vs => vs.map(p => p.id));
+        const sel = state.propuestas.selected;
+        $('propuestas-table-wrap').querySelectorAll('[data-sel-group]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            const ids = state.propuestas.groupIds[Number(cb.dataset.selGroup)] || [];
+            const todas = ids.every(id => sel.has(id));
+            ids.forEach(id => todas ? sel.delete(id) : sel.add(id));
+            syncPropuestasSel();
+          });
+        });
+        $('propuestas-table-wrap').querySelectorAll('[data-sel-id]').forEach(cb => {
+          cb.addEventListener('change', () => {
+            cb.checked ? sel.add(cb.dataset.selId) : sel.delete(cb.dataset.selId);
+            syncPropuestasSel();
+          });
+        });
+        $('propuestas-sel-all').addEventListener('change', (e) => {
+          if (e.target.checked) state.propuestas.items.forEach(p => sel.add(p.id));
+          else sel.clear();
+          syncPropuestasSel();
+        });
 
         // Expandir/colapsar versiones
         $('propuestas-table-wrap').querySelectorAll('[data-toggle-versions]').forEach(b => {
@@ -4180,6 +4237,76 @@
         showError(err.message);
       }
     }
+
+    // ---------- Propuestas: selección y borrado masivo ----------
+    // Pinta casillas, filas marcadas y la barra de abajo a partir de state.propuestas.selected.
+    function syncPropuestasSel() {
+      const sel = state.propuestas.selected;
+      const wrap = $('propuestas-table-wrap');
+      wrap.querySelectorAll('[data-sel-id]').forEach(cb => { cb.checked = sel.has(cb.dataset.selId); });
+      wrap.querySelectorAll('[data-sel-group]').forEach(cb => {
+        const ids = (state.propuestas.groupIds || [])[Number(cb.dataset.selGroup)] || [];
+        const n = ids.filter(id => sel.has(id)).length;
+        cb.checked = ids.length > 0 && n === ids.length;
+        cb.indeterminate = n > 0 && n < ids.length;
+      });
+      wrap.querySelectorAll('[data-row-id]').forEach(r => r.classList.toggle('is-selected', sel.has(r.dataset.rowId)));
+
+      const total = state.propuestas.items.length;
+      const n = sel.size;
+      const all = $('propuestas-sel-all');
+      if (all) { all.checked = total > 0 && n === total; all.indeterminate = n > 0 && n < total; }
+
+      $('propuestas-bulk').classList.toggle('hidden', n === 0);
+      if (!n) return;
+      // Versiones anteriores marcadas (van ocultas bajo su cliente): se dicen para que no sorprendan.
+      const latest = new Set((state.propuestas.groupIds || []).map(ids => ids[0]));
+      const older = [...sel].filter(id => !latest.has(id)).length;
+      $('propuestas-bulk-count').textContent =
+        `${n} propuesta${n === 1 ? '' : 's'} seleccionada${n === 1 ? '' : 's'}` +
+        (older ? ` (${older} ${older === 1 ? 'es versión anterior' : 'son versiones anteriores'})` : '');
+      $('propuestas-bulk-all').textContent = n < total ? `Seleccionar las ${total}` : '';
+      $('propuestas-bulk-del').textContent = n === 1 ? 'Eliminar' : `Eliminar ${n}`;
+    }
+
+    $('propuestas-bulk-all').addEventListener('click', () => {
+      state.propuestas.items.forEach(p => state.propuestas.selected.add(p.id));
+      syncPropuestasSel();
+    });
+    $('propuestas-bulk-clear').addEventListener('click', () => {
+      state.propuestas.selected.clear();
+      syncPropuestasSel();
+    });
+    $('propuestas-bulk-del').addEventListener('click', async () => {
+      const ids = [...state.propuestas.selected];
+      if (!ids.length) return;
+      const latest = new Set((state.propuestas.groupIds || []).map(g => g[0]));
+      const older = ids.filter(id => !latest.has(id)).length;
+      const n = ids.length;
+      const msg = `¿Eliminar ${n} propuesta${n === 1 ? '' : 's'}?\n\n` +
+        (older ? `Incluye ${older} ${older === 1 ? 'versión anterior' : 'versiones anteriores'}.\n\n` : '') +
+        `Se borra${n === 1 ? '' : 'n'} de Supabase junto con su PDF. No se puede deshacer.`;
+      if (!confirm(msg)) return;
+      const b = $('propuestas-bulk-del');
+      const orig = b.textContent;
+      b.disabled = true;
+      b.textContent = 'Eliminando…';
+      try {
+        const r = await fetch('/api/admin?action=delete-proposals', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ids })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok) { showError(d.error || 'Error eliminando'); return; }
+        loadPropuestas();
+      } catch (err) {
+        showError(err.message);
+      } finally {
+        b.disabled = false;
+        if (b.textContent === 'Eliminando…') b.textContent = orig;
+      }
+    });
 
     $('propuestas-q').addEventListener('input', debounce((e) => {
       state.propuestas.q = e.target.value.trim();
