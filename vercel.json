@@ -106,6 +106,10 @@
       "destination": "/api/admin?action=dashboard-cron"
     },
     {
+      "source": "/api/leads-cron",
+      "destination": "/api/admin?action=leads-cron"
+    },
+    {
       "source": "/xavi",
       "destination": "/dashboard-xavi.html"
     },
@@ -230,6 +234,8 @@
     { "source": "/docs/", "destination": "/admin.html#docs", "permanent": false },
     { "source": "/outbound", "destination": "/admin.html#outbound", "permanent": false },
     { "source": "/outbound/", "destination": "/admin.html#outbound", "permanent": false },
+    { "source": "/bodas", "destination": "/admin.html#propuestas/bodas", "permanent": false },
+    { "source": "/bodas/", "destination": "/admin.html#propuestas/bodas", "permanent": false },
     {
       "source": "/bocetos",
       "destination": "/bocetos/",
@@ -270,6 +276,10 @@
     {
       "path": "/api/dashboard-cron",
       "schedule": "0 6 * * 3"
+    },
+    {
+      "path": "/api/leads-cron",
+      "schedule": "30 5 * * *"
     }
   ]
 }

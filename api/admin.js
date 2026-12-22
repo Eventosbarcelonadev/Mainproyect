@@ -46,7 +46,7 @@ import { consultaGsc } from '../lib/dashboard/gsc-live.js';
 // Las llaman otros sistemas, no el panel: el GPT (trae su propio token,
 // gptAuthOk), el webhook de GHL, n8n y el servidor de Rianex (linkedin-push, con
 // LINKEDIN_PUSH_TOKEN).
-const ACCIONES_SIN_SESION = new Set(['gpt-catalogo', 'gpt-show', 'init-opp-proposal', 'ensure-proposal-for-lead', 'linkedin-push', 'clic']);
+const ACCIONES_SIN_SESION = new Set(['gpt-catalogo', 'gpt-show', 'init-opp-proposal', 'ensure-proposal-for-lead', 'linkedin-push', 'clic', 'leads-cron']);
 
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
@@ -727,9 +727,8 @@ function leadFuente(source) {
   if (/elementor|form|web|contacto/i.test(s)) return 'web';
   return 'otro';
 }
-async function leadsEvolucion(req, res, env) {
-  let ghl;
-  try { ghl = await fetchClientOpportunities(env); } catch (err) { return res.status(502).json({ error: err.message }); }
+async function calcularLeadsEvolucion(env) {
+  const ghl = await fetchClientOpportunities(env);
   // Fecha local de Madrid (YYYY-MM-DD); en-CA da ese formato.
   const fechaMadrid = (d) => (isNaN(d) ? null : d.toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }));
   const vacio = (mes) => ({ mes, total: 0, ganadas: 0, fuentes: { linkedin: 0, web: 0, email: 0, otro: 0 } });
@@ -766,7 +765,7 @@ async function leadsEvolucion(req, res, env) {
   }
   const primerMes = claves[0] || null;
   const conDatos = (mes) => !!primerMes && mes >= primerMes;
-  return res.status(200).json({
+  return {
     success: true,
     generado: new Date().toISOString(),
     oportunidades: ghl.opportunities.length,
@@ -778,7 +777,55 @@ async function leadsEvolucion(req, res, env) {
       mes_anterior: { mes: mesAntes(mesActual, 1), mismo_dia: aMismoDia(mesAntes(mesActual, 1)), total: totalMes(mesAntes(mesActual, 1)), con_datos: conDatos(mesAntes(mesActual, 1)) },
       anyo_anterior: { mes: mesAntes(mesActual, 12), mismo_dia: aMismoDia(mesAntes(mesActual, 12)), total: totalMes(mesAntes(mesActual, 12)), con_datos: conDatos(mesAntes(mesActual, 12)) }
     }
+  };
+}
+
+// La foto diaria se guarda en linkedin_metricas (clave → JSON), fila 'leads-evolucion',
+// para no necesitar una migración nueva. linkedin-metricas solo cuenta como histórico
+// las filas con fecha, así que esta no le estorba.
+const LEADS_FILA = 'leads-evolucion';
+async function guardarLeadsEvolucion(env, datos) {
+  return fetch(`${env.SUPABASE_URL}/rest/v1/linkedin_metricas?on_conflict=id`, {
+    method: 'POST',
+    headers: {
+      apikey: env.SUPABASE_KEY,
+      Authorization: `Bearer ${env.SUPABASE_KEY}`,
+      'Content-Type': 'application/json',
+      Prefer: 'resolution=merge-duplicates,return=minimal'
+    },
+    body: JSON.stringify([{ id: LEADS_FILA, datos, updated_at: new Date().toISOString() }])
   });
+}
+
+// GET /api/admin?action=leads-cron — cron diario de Vercel (/api/leads-cron, ver
+// vercel.json): lee GHL y guarda la foto que sirve leads-evolucion. Mismo acceso que
+// dashboard-cron: Bearer CRON_SECRET o sesión del equipo. Está en ACCIONES_SIN_SESION
+// para que llegue hasta aquí, y por eso no devuelve datos, solo el recibo.
+async function leadsCron(req, res, env) {
+  const esCron = !!process.env.CRON_SECRET && String(req.headers.authorization || '') === `Bearer ${process.env.CRON_SECRET}`;
+  if (!esCron && !(await esEquipo(req))) return res.status(401).json({ error: 'No autorizado' });
+  let datos;
+  try { datos = await calcularLeadsEvolucion(env); } catch (err) { return res.status(502).json({ error: err.message }); }
+  const r = await guardarLeadsEvolucion(env, datos);
+  if (!r.ok) return res.status(500).json({ error: `Supabase ${r.status}: ${(await r.text()).slice(0, 200)}` });
+  return res.status(200).json({ ok: true, generado: datos.generado, oportunidades: datos.oportunidades });
+}
+
+// GET /api/admin?action=leads-evolucion — sirve la foto del cron diario; si aún no
+// hay (primer uso o fila borrada), calcula de GHL en el momento y la guarda.
+async function leadsEvolucion(req, res, env) {
+  const r = await fetch(
+    `${env.SUPABASE_URL}/rest/v1/linkedin_metricas?id=eq.${LEADS_FILA}&select=datos,updated_at`,
+    { headers: { apikey: env.SUPABASE_KEY, Authorization: `Bearer ${env.SUPABASE_KEY}` } }
+  );
+  if (r.ok) {
+    const [fila] = await r.json();
+    if (fila && fila.datos) return res.status(200).json(fila.datos);
+  }
+  let datos;
+  try { datos = await calcularLeadsEvolucion(env); } catch (err) { return res.status(502).json({ error: err.message }); }
+  await guardarLeadsEvolucion(env, datos).catch(() => {});
+  return res.status(200).json(datos);
 }
 
 // GET /api/admin?action=proposal-views&id=<proposalId>[&limit=1000]
@@ -3171,7 +3218,8 @@ async function linkedinMetricas(req, res, env) {
   const actual = filas.find(f => f.id === 'actual');
   return res.status(200).json({
     actual: actual ? { ...actual.datos, recibido: actual.updated_at } : null,
-    historico: filas.filter(f => f.id !== 'actual').map(f => ({ dia: f.id, ...f.datos.totales }))
+    // Solo las filas con fecha: la tabla guarda también otras claves (leads-evolucion).
+    historico: filas.filter(f => /^\d{4}-\d{2}-\d{2}$/.test(f.id)).map(f => ({ dia: f.id, ...f.datos.totales }))
   });
 }
 
@@ -3780,6 +3828,7 @@ export default async function handler(req, res) {
       if (action === 'proposal-views') return proposalViews(req, res, env);
       if (action === 'ghl-lost-proposals') return ghlLostProposals(req, res, env);
       if (action === 'leads-evolucion') return leadsEvolucion(req, res, env);
+      if (action === 'leads-cron') return leadsCron(req, res, env);
       if (action === 'get-artista-detail') return getArtistaDetail(req, res, env);
       if (action === 'shows-pending') return showsPending(req, res, env);
       if (action === 'search-ghl-artistas') return searchGhlArtistas(req, res, env);
