@@ -230,6 +230,8 @@
     { "source": "/docs/", "destination": "/admin.html#docs", "permanent": false },
     { "source": "/outbound", "destination": "/admin.html#outbound", "permanent": false },
     { "source": "/outbound/", "destination": "/admin.html#outbound", "permanent": false },
+    { "source": "/bodas", "destination": "/admin.html#propuestas/bodas", "permanent": false },
+    { "source": "/bodas/", "destination": "/admin.html#propuestas/bodas", "permanent": false },
     {
       "source": "/bocetos",
       "destination": "/bocetos/",
