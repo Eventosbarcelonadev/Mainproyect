@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Modelo 3 · Marta &amp; Jordi · Castell de Sant Marçal — Eventos Barcelona</title>
+  <link rel="icon" type="image/webp" href="/EB-eventos-barcelona-logo-3d.webp">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;1,9..144,300;1,9..144,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    /* =========================================================
+       Modelo 2 · Propuesta de boda INTERACTIVA — Castell de Sant Marçal
+       La pareja elige el pack de cada zona y la inversión se
+       recalcula en vivo. Datos y fotos DE EJEMPLO (Unsplash):
+       en la propuesta real van montajes de EB en el castillo.
+       ========================================================= */
+    :root {
+      --negro: #121110;
+      --negro-2: #1b1917;
+      --crema: #f6f2ea;
+      --crema-2: #efe9dd;
+      --tinta: #26231f;
+      --gris: #7d776c;
+      --oro: #c9a96a;
+      --oro-oscuro: #a9893f;
+      --linea: #e3dccd;
+      --linea-oscura: #343029;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', -apple-system, sans-serif; font-weight: 300;
+      background: var(--crema); color: var(--tinta); line-height: 1.7; font-size: 16px;
+      -webkit-font-smoothing: antialiased;
+    }
+    h1, h2, h3, .serif { font-family: 'Fraunces', Georgia, serif; font-weight: 400; }
+    .wrap { max-width: 1140px; margin: 0 auto; padding: 0 28px; }
+    .label {
+      font-size: 11px; letter-spacing: 0.32em; text-transform: uppercase;
+      font-weight: 500; color: var(--oro-oscuro);
+    }
+
+    /* ---------- aviso de modelo ---------- */
+    .modelo-banner {
+      background: var(--negro); color: #9a9284; font-size: 12px; letter-spacing: 0.06em;
+      text-align: center; padding: 8px 16px; position: relative; z-index: 60;
+    }
+    .modelo-banner strong { color: var(--crema); font-weight: 500; }
+
+    /* ---------- barra de progreso + header flotante ---------- */
+    #progreso { position: fixed; top: 0; left: 0; height: 2px; width: 0; background: var(--oro); z-index: 100; transition: width 0.1s linear; }
+    header.flotante {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 90;
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 12px 28px; background: rgba(18,17,16,0.85); backdrop-filter: blur(12px);
+      transform: translateY(-110%); transition: transform 0.35s ease;
+    }
+    header.flotante.visible { transform: translateY(0); }
+    header.flotante img { height: 34px; width: auto; }
+    header.flotante nav { display: flex; gap: 22px; }
+    header.flotante a {
+      color: #cfc8ba; text-decoration: none; font-size: 11px; letter-spacing: 0.22em;
+      text-transform: uppercase; font-weight: 500; transition: color 0.2s;
+    }
+    header.flotante a:hover, header.flotante a.activa { color: var(--oro); }
+
+    /* ---------- hero ---------- */
+    .hero { position: relative; height: 100svh; min-height: 620px; overflow: hidden; display: flex; align-items: center; justify-content: center; text-align: center; color: var(--crema); }
+    .hero-bg {
+      position: absolute; inset: -5%;
+      background-color: #35312a;
+      background-image: url('https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=2000&q=80');
+      background-size: cover; background-position: center;
+      animation: kenburns 24s ease-in-out infinite alternate;
+    }
+    /* Vídeo de fondo del hero: montaje en bucle generado con las mismas fotos
+       (bodas/media/montaje-boda.mp4, self-hosted). Si no carga, queda la foto. */
+    .hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+    .hero-velo { position: absolute; inset: 0; background: linear-gradient(to bottom, rgba(12,11,10,0.38), rgba(12,11,10,0.66)); }
+    @keyframes kenburns { from { transform: scale(1); } to { transform: scale(1.08); } }
+    .hero-inner { position: relative; padding: 0 24px; }
+    .hero .label { color: var(--oro); }
+    .hero h1 {
+      font-size: clamp(64px, 11vw, 150px); line-height: 0.98; font-weight: 300;
+      margin: 22px 0 18px; letter-spacing: -0.01em;
+    }
+    .hero h1 em { font-style: italic; font-weight: 300; }
+    .hero .sub { font-size: 15px; letter-spacing: 0.1em; color: #e8e2d4; }
+    .hero .sub b { font-weight: 500; }
+    .hero .cue {
+      position: absolute; bottom: 36px; left: 50%; transform: translateX(-50%);
+      width: 1px; height: 56px; background: linear-gradient(to bottom, transparent, var(--oro));
+      animation: cue 2s ease-in-out infinite;
+    }
+    @keyframes cue { 0%, 100% { opacity: 0.3; } 50% { opacity: 1; } }
+
+    /* ---------- reveals ---------- */
+    .reveal { opacity: 0; transform: translateY(26px); transition: opacity 0.8s ease, transform 0.8s ease; }
+    .reveal.in { opacity: 1; transform: none; }
+    @media (prefers-reduced-motion: reduce) {
+      .reveal { opacity: 1; transform: none; transition: none; }
+      .hero-bg { animation: none; }
+    }
+
+    /* ---------- intro / manifiesto ---------- */
+    .manifiesto { padding: 130px 0; text-align: center; }
+    .manifiesto p.grande {
+      font-family: 'Fraunces', serif; font-size: clamp(28px, 4vw, 46px); line-height: 1.3;
+      max-width: 880px; margin: 26px auto 0; font-weight: 300;
+    }
+    .manifiesto p.grande em { font-style: italic; color: var(--oro-oscuro); }
+    .manifiesto .firma { margin-top: 40px; color: var(--gris); font-size: 14px; }
+    .manifiesto .firma .serif { display: block; font-size: 26px; font-style: italic; color: var(--tinta); }
+
+    /* ---------- cifras ---------- */
+    .cifras { border-top: 1px solid var(--linea); border-bottom: 1px solid var(--linea); }
+    .cifras .wrap { display: grid; grid-template-columns: repeat(3, 1fr); }
+    .cifra { padding: 44px 20px; text-align: center; }
+    .cifra + .cifra { border-left: 1px solid var(--linea); }
+    .cifra .num { font-family: 'Fraunces', serif; font-size: 52px; line-height: 1; color: var(--oro-oscuro); }
+    .cifra .que { font-size: 12px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--gris); margin-top: 10px; font-weight: 500; }
+
+    /* ---------- zonas ---------- */
+    .zonas-intro { padding: 120px 0 10px; }
+    .zonas-intro h2 { font-size: clamp(40px, 6vw, 72px); line-height: 1.02; margin: 16px 0 20px; font-weight: 300; }
+    .zonas-intro h2 em { font-style: italic; }
+    .zonas-intro p { max-width: 560px; color: var(--gris); }
+
+    .zona { padding: 110px 0; }
+    .zona-head { display: flex; align-items: baseline; gap: 26px; margin-bottom: 10px; }
+    .zona-head .num { font-family: 'Fraunces', serif; font-size: 20px; font-style: italic; color: var(--oro-oscuro); }
+    .zona-head h3 { font-size: clamp(38px, 5vw, 60px); font-weight: 300; line-height: 1.05; }
+    .zona-head h3 em { font-style: italic; }
+    .zona-momento { font-size: 12px; letter-spacing: 0.26em; text-transform: uppercase; color: var(--gris); font-weight: 500; margin-bottom: 36px; }
+
+    .zona-media { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; margin-bottom: 20px; }
+    .zona-foto {
+      height: clamp(340px, 46vw, 560px); background-color: #c8bda6;
+      background-size: cover; background-position: center;
+    }
+    .zona-texto { display: flex; flex-direction: column; justify-content: flex-end; gap: 14px; }
+    .zona-texto p { color: var(--gris); font-size: 15px; }
+    .zona-texto .detalle { border-top: 1px solid var(--linea); padding-top: 14px; font-size: 13px; color: var(--tinta); }
+    .zona-texto .detalle b { font-weight: 500; }
+    .zona-foto-pie { font-size: 12px; color: var(--gris); margin-bottom: 40px; }
+
+    /* ---------- packs seleccionables: cada nivel es un short ----------
+       Tarjeta vertical 9:16 con un clip real de una producción de EB de
+       fondo (bodas/media/packs/, self-hosted); se reproduce al entrar en
+       pantalla y la tarjeta se elige tocándola. */
+    .packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 920px; margin: 0 auto; }
+    .packs.dos { grid-template-columns: repeat(2, 1fr); max-width: 620px; }
+    .pack {
+      aspect-ratio: 9 / 16; position: relative; overflow: hidden; border-radius: 18px;
+      background: #0c0b0a; color: var(--crema); border: 2px solid transparent;
+      cursor: pointer; transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+    }
+    .pack:hover { transform: translateY(-5px); box-shadow: 0 20px 44px rgba(18,17,16,0.3); }
+    .pack video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: opacity 0.3s, transform 0.4s; }
+    .pack:hover video { opacity: 1; transform: scale(1.04); }
+    .pack::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,7,6,0.92) 0%, rgba(8,7,6,0.35) 42%, rgba(8,7,6,0.15) 60%, transparent 78%); pointer-events: none; }
+    .pack .check {
+      position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%;
+      border: 1px solid rgba(246,242,234,0.55); background: rgba(12,11,10,0.4); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: transparent; transition: all 0.2s; z-index: 3;
+    }
+    .pack.sel { border-color: var(--oro); box-shadow: 0 20px 44px rgba(201,169,106,0.3); }
+    .pack.sel .check { background: var(--oro); border-color: var(--oro); color: var(--negro); }
+    .pack-contenido { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; }
+    .pack .nivel { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--oro); font-weight: 600; position: absolute; top: 18px; left: 16px; z-index: 2; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+    .pack h4 { font-family: 'Fraunces', serif; font-size: 25px; font-weight: 400; }
+    .pack .precio { font-family: 'Fraunces', serif; font-size: 28px; margin: 2px 0 0; }
+    .pack .precio small { font-family: 'Inter', sans-serif; font-size: 12px; color: #cfc8ba; font-weight: 300; }
+    .pack .iva { font-size: 10px; color: #b5ad9d; margin-bottom: 10px; }
+    .pack .clip-de { font-size: 10px; color: #b5ad9d; margin-top: 8px; letter-spacing: 0.04em; }
+    .pack ul { list-style: none; border-top: 1px solid rgba(246,242,234,0.25); padding-top: 10px; }
+    .pack li { font-size: 12px; color: #d8d2c4; padding: 2.5px 0 2.5px 15px; position: relative; line-height: 1.45; }
+    .pack li::before { content: '·'; position: absolute; left: 1px; color: var(--oro); font-weight: 600; }
+    .pack li b { color: var(--crema); font-weight: 500; }
+    .packs-nota { font-size: 12px; color: var(--gris); margin-top: 14px; text-align: center; }
+
+    /* ---------- interludio foto ---------- */
+    .interludio {
+      height: 70vh; min-height: 420px; background-color: #2a2620;
+      background-image: linear-gradient(rgba(12,11,10,0.3), rgba(12,11,10,0.3)),
+        url('https://images.unsplash.com/photo-1467810563316-b5476525c0f9?auto=format&fit=crop&w=2000&q=80');
+      background-size: cover; background-position: center; background-attachment: fixed;
+      display: flex; align-items: center; justify-content: center; text-align: center; padding: 0 24px;
+    }
+    .interludio p { font-family: 'Fraunces', serif; font-size: clamp(26px, 4vw, 44px); font-style: italic; color: var(--crema); max-width: 760px; line-height: 1.3; }
+
+    /* ---------- producciones (reel de shorts) ---------- */
+    .prods { background: var(--negro-2); padding: 110px 0; color: var(--crema); overflow: hidden; }
+    .prods .label { color: var(--oro); }
+    .prods h2 { font-size: clamp(36px, 5vw, 58px); font-weight: 300; margin: 16px 0 12px; }
+    .prods h2 em { font-style: italic; }
+    .prods .sub { color: #9a9284; max-width: 560px; margin-bottom: 44px; }
+    .reel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 28px 22px; max-width: 1140px; margin: 0 auto; scrollbar-width: thin; scrollbar-color: var(--oro-oscuro) transparent; }
+    .short {
+      flex: 0 0 min(240px, 62vw); aspect-ratio: 9 / 16; scroll-snap-align: start;
+      position: relative; border-radius: 14px; overflow: hidden; cursor: pointer;
+      background: #000; border: 1px solid var(--linea-oscura);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .short:hover { transform: translateY(-6px) scale(1.015); border-color: var(--oro-oscuro); }
+    .short img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: opacity 0.25s, transform 6s ease; }
+    .short:hover img { opacity: 1; transform: scale(1.12); }
+    .short::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,9,8,0.85) 0%, transparent 45%); }
+    .short .play {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 54px; height: 54px; border-radius: 50%; background: rgba(18,17,16,0.55);
+      border: 1px solid rgba(246,242,234,0.5); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; z-index: 2; transition: all 0.25s;
+    }
+    .short .play::before { content: ''; margin-left: 4px; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent var(--crema); }
+    .short:hover .play { background: var(--oro-oscuro); border-color: var(--oro); }
+    .short .info { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; }
+    .short .momento { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--oro); font-weight: 600; display: block; margin-bottom: 4px; }
+    .short .nombre { font-family: 'Fraunces', serif; font-size: 19px; line-height: 1.15; color: var(--crema); }
+    .reel-pista { text-align: center; font-size: 12px; color: #9a9284; margin-top: 4px; }
+
+    /* lightbox de vídeo */
+    .video-modal { position: fixed; inset: 0; z-index: 120; background: rgba(10,9,8,0.92); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .video-modal.abierto { display: flex; }
+    .video-caja { width: min(960px, 96vw); aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+    .video-caja iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .video-cerrar { position: absolute; top: 20px; right: 26px; background: none; border: 0; color: var(--crema); font-size: 34px; cursor: pointer; line-height: 1; }
+    .video-titulo { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); color: #cfc8ba; font-size: 14px; }
+
+    /* ---------- cronología (oscuro) ---------- */
+    .crono { background: var(--negro); color: var(--crema); padding: 120px 0; }
+    .crono h2 { font-size: clamp(36px, 5vw, 58px); font-weight: 300; margin: 16px 0 14px; }
+    .crono .sub { color: #9a9284; max-width: 540px; margin-bottom: 56px; }
+    .crono ol { list-style: none; }
+    .crono li { display: grid; grid-template-columns: 110px 1fr; gap: 30px; padding: 22px 0; border-bottom: 1px solid var(--linea-oscura); align-items: baseline; }
+    .crono li:last-child { border-bottom: 0; }
+    .crono .hora { font-family: 'Fraunces', serif; font-size: 30px; font-style: italic; color: var(--oro); }
+    .crono .que b { font-weight: 500; font-size: 17px; display: block; color: var(--crema); }
+    .crono .que span { font-size: 14px; color: #9a9284; }
+
+    /* ---------- inversión en vivo ---------- */
+    .inversion { padding: 120px 0; }
+    .inversion h2 { font-size: clamp(36px, 5vw, 58px); font-weight: 300; margin: 16px 0 14px; }
+    .inversion .sub { color: var(--gris); max-width: 560px; margin-bottom: 48px; }
+    .inv-tabla { background: #fff; border: 1px solid var(--linea); max-width: 820px; }
+    .inv-fila { display: grid; grid-template-columns: 1fr auto; gap: 20px; align-items: baseline; padding: 18px 28px; border-bottom: 1px solid var(--linea); font-size: 15px; }
+    .inv-fila small { display: block; color: var(--gris); font-size: 13px; }
+    .inv-fila .eur { font-family: 'Fraunces', serif; font-size: 24px; white-space: nowrap; }
+    .inv-fila.total { background: var(--crema-2); border-bottom: 0; }
+    .inv-fila.total .eur { font-size: 38px; color: var(--oro-oscuro); }
+    .inv-nota { max-width: 820px; font-size: 13px; color: var(--gris); margin-top: 16px; }
+
+    /* ---------- barra de selección ---------- */
+    .selbar {
+      position: fixed; left: 50%; bottom: 18px; transform: translate(-50%, 140%);
+      z-index: 80; background: var(--negro); color: var(--crema);
+      display: flex; align-items: center; gap: 22px; padding: 14px 22px;
+      border-radius: 999px; box-shadow: 0 18px 50px rgba(0,0,0,0.3);
+      transition: transform 0.4s ease; max-width: calc(100vw - 32px); white-space: nowrap;
+    }
+    .selbar.visible { transform: translate(-50%, 0); }
+    .selbar .txt { font-size: 13px; color: #b5ad9d; overflow: hidden; text-overflow: ellipsis; }
+    .selbar .eur { font-family: 'Fraunces', serif; font-size: 24px; color: var(--oro); }
+    .selbar a { background: var(--oro); color: var(--negro); text-decoration: none; font-size: 11px; letter-spacing: 0.16em; text-transform: uppercase; font-weight: 600; padding: 10px 20px; border-radius: 999px; }
+
+    /* ---------- cta ---------- */
+    .cta { background: var(--crema-2); border-top: 1px solid var(--linea); padding: 130px 0 140px; text-align: center; }
+    .cta h2 { font-size: clamp(38px, 5.5vw, 66px); font-weight: 300; margin: 18px 0 18px; }
+    .cta h2 em { font-style: italic; }
+    .cta p { max-width: 560px; margin: 0 auto 34px; color: var(--gris); }
+    .cta .btn {
+      display: inline-block; background: var(--negro); color: var(--crema); text-decoration: none;
+      font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase; font-weight: 500;
+      padding: 18px 44px; border-radius: 999px; transition: background 0.2s;
+    }
+    .cta .btn:hover { background: var(--oro-oscuro); }
+    .cta .tel { display: block; margin-top: 20px; font-size: 14px; color: var(--gris); }
+
+    footer { background: var(--negro); color: #8f897c; padding: 46px 0; font-size: 13px; }
+    footer .wrap { display: flex; align-items: center; justify-content: space-between; gap: 20px; flex-wrap: wrap; }
+    footer img { height: 40px; width: auto; }
+
+    /* ---------- responsive ---------- */
+    @media (max-width: 880px) {
+      .zona-media { grid-template-columns: 1fr; }
+      /* En móvil los packs son un reel horizontal de shorts */
+      .packs, .packs.dos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 10px; max-width: none; }
+      .pack { flex: 0 0 68vw; scroll-snap-align: center; }
+      .cifras .wrap { grid-template-columns: 1fr; }
+      .cifra + .cifra { border-left: 0; border-top: 1px solid var(--linea); }
+      .crono li { grid-template-columns: 80px 1fr; gap: 16px; }
+      header.flotante nav { display: none; }
+      .interludio { background-attachment: scroll; }
+      .selbar .txt { max-width: 34vw; }
+      .manifiesto, .zona, .crono, .inversion { padding-top: 80px; padding-bottom: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <div id="progreso"></div>
+  <div class="modelo-banner"><strong>Modelo 3 de propuesta</strong> · nombres y precios de ejemplo — los clips son de producciones reales de EB; los de montaje en el castillo se grabarán allí</div>
+
+  <header class="flotante" id="header">
+    <img src="/img/logo-eb-negativo.svg" alt="Eventos Barcelona">
+    <nav>
+      <a href="#ceremonia">Ceremonia</a>
+      <a href="#coctel">Cóctel</a>
+      <a href="#banquete">Banquete</a>
+      <a href="#fiesta">Fiesta</a>
+      <a href="#shows">Shows</a>
+      <a href="#inversion">Inversión</a>
+    </nav>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-bg"></div>
+    <video class="hero-video" autoplay muted loop playsinline preload="auto" poster="/bodas/media/montaje-poster.jpg" aria-hidden="true">
+      <source src="/bodas/media/montaje-boda.mp4" type="video/mp4">
+    </video>
+    <div class="hero-velo"></div>
+    <div class="hero-inner">
+      <span class="label">💍 Castell de Sant Marçal · 12 de septiembre de 2027</span>
+      <h1>Marta <em>&amp;</em> Jordi</h1>
+      <p class="sub"><b>La producción técnica de vuestra boda</b> · 140 invitados · 🏰 Proveedor oficial del castillo</p>
+    </div>
+    <span class="cue"></span>
+  </section>
+
+  <!-- MANIFIESTO -->
+  <section class="manifiesto wrap reveal">
+    <span class="label">Eventos Barcelona</span>
+    <p class="grande">Solo os vais a casar una vez. Y un castillo no se sonoriza como una sala: se escucha, se mide y se ilumina <em>piedra a piedra</em>. Llevamos años haciéndolo en Sant Marçal, y todavía se nos pone la piel de gallina.</p>
+    <div class="firma">
+      <span class="serif">Xavi Rojas</span>
+      Director · Eventos Barcelona
+    </div>
+  </section>
+
+  <!-- CIFRAS -->
+  <section class="cifras reveal">
+    <div class="wrap">
+      <div class="cifra"><div class="num" data-contar="40">0</div><div class="que">bodas producidas en el castillo</div></div>
+      <div class="cifra"><div class="num" data-contar="4">0</div><div class="que">zonas, un solo equipo técnico</div></div>
+      <div class="cifra"><div class="num" data-contar="0">0</div><div class="que">cables a la vista de los invitados</div></div>
+    </div>
+  </section>
+
+  <!-- INTRO ZONAS -->
+  <div class="zonas-intro wrap reveal">
+    <span class="label">La propuesta, zona a zona</span>
+    <h2>Vuestro día recorre el castillo.<br><em>Nosotros vamos delante.</em></h2>
+    <p>Cada zona tiene su acústica, su luz y su momento. Elegid el nivel de cada una tocando los packs: la inversión se recalcula al instante aquí abajo.</p>
+  </div>
+
+  <!-- ZONA 01 · CEREMONIA -->
+  <section class="zona wrap" id="ceremonia">
+    <div class="reveal">
+      <div class="zona-head"><span class="num">N.º 01</span><h3>Los <em>jardines</em></h3></div>
+      <p class="zona-momento">💍 17:00 · La ceremonia</p>
+      <div class="zona-media">
+        <div class="zona-foto" style="background-image: url('https://images.unsplash.com/photo-1529636798458-92182e662485?auto=format&fit=crop&w=1800&q=80');"></div>
+        <div class="zona-texto">
+          <p>Más de 5.000 m² de jardín con el castillo de fondo. Al aire libre, la voz se pierde: nuestra microfonía inalámbrica y el refuerzo oculto entre los árboles hacen que el «sí» llegue nítido a la última fila.</p>
+          <p class="detalle"><b>Lo que nadie ve:</b> medimos el viento y la orientación del sol de vuestra fecha para colocar sonido y músicos donde el jardín suena mejor.</p>
+        </div>
+      </div>
+      <p class="zona-foto-pie">Foto de ejemplo — en la propuesta real: montaje de EB en los jardines del castillo.</p>
+    </div>
+    <div class="packs reveal" data-zona="Ceremonia · Jardines">
+      <article class="pack" data-precio="890" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/ceremonia-esencial.jpg" data-src="/bodas/media/packs/ceremonia-esencial.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel I</span>
+        <div class="pack-contenido"><h4>Esencial</h4>
+        <p class="precio">890 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Sonorización del jardín (2 puntos)</li>
+          <li><b>2 micros inalámbricos</b> (oficiante + lecturas)</li>
+          <li>Música de entrada y salida operada</li>
+          <li>Técnico dedicado</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Cantantes de Ópera · la voz en directo que estos micros llevan a la última fila</p>
+        </div>
+      </article>
+      <article class="pack sel" data-precio="1450" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/ceremonia-signature.jpg" data-src="/bodas/media/packs/ceremonia-signature.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel II · El más elegido</span>
+        <div class="pack-contenido"><h4>Signature</h4>
+        <p class="precio">1.450 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Todo lo del nivel Esencial</li>
+          <li><b>Sonido oculto en 4 puntos</b>, sin altavoces a la vista</li>
+          <li>Microfonía para músicos en directo</li>
+          <li>Grabación de audio de la ceremonia</li>
+          <li>Micro de ambiente para el vídeo</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: W&S Trío de Violín · los músicos que este pack microfonea</p>
+        </div>
+      </article>
+      <article class="pack" data-precio="2200" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/ceremonia-premium.jpg" data-src="/bodas/media/packs/ceremonia-premium.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel III</span>
+        <div class="pack-contenido"><h4>Premium</h4>
+        <p class="precio">2.200 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Todo lo del nivel Signature</li>
+          <li><b>Iluminación del paseíllo y del altar</b></li>
+          <li>Uplighting en la fachada del castillo</li>
+          <li>Prueba con los músicos el día antes</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Light Art Show · cuando la luz se convierte en protagonista</p>
+        </div>
+      </article>
+    </div>
+    <p class="packs-nota reveal">Tocad un pack para elegirlo: la inversión total se actualiza abajo.</p>
+  </section>
+
+  <!-- ZONA 02 · CÓCTEL -->
+  <section class="zona wrap" id="coctel">
+    <div class="reveal">
+      <div class="zona-head"><span class="num">N.º 02</span><h3>La <em>terraza</em></h3></div>
+      <p class="zona-momento">🥂 18:00 · El cóctel, hora dorada</p>
+      <div class="zona-media">
+        <div class="zona-foto" style="background-image: url('https://images.unsplash.com/photo-1519671482749-fd09be7ccebf?auto=format&fit=crop&w=1800&q=80');"></div>
+        <div class="zona-texto">
+          <p>La hora dorada del castillo. Aquí la técnica no debe notarse: música ambiente uniforme que no tape ninguna conversación y una luz cálida que acompañe la caída del sol, sin competir con ella.</p>
+          <p class="detalle"><b>Lo que nadie ve:</b> mientras brindáis en la terraza, el mismo equipo deja el salón listo. Sin carreras y sin ruido de montaje.</p>
+        </div>
+      </div>
+      <p class="zona-foto-pie">Foto de ejemplo — en la propuesta real: montaje de EB en la terraza del castillo.</p>
+    </div>
+    <div class="packs dos reveal" data-zona="Cóctel · Terraza">
+      <article class="pack" data-precio="650" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/coctel-esencial.jpg" data-src="/bodas/media/packs/coctel-esencial.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel I</span>
+        <div class="pack-contenido"><h4>Esencial</h4>
+        <p class="precio">650 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Música ambiente distribuida (vuestra playlist)</li>
+          <li>Micro inalámbrico para brindis y sorpresas</li>
+          <li>Iluminación cálida de la terraza</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Banda de Bossa Nova · el ambiente que suena en la terraza</p>
+        </div>
+      </article>
+      <article class="pack sel" data-precio="1100" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/coctel-signature.jpg" data-src="/bodas/media/packs/coctel-signature.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel II · El más elegido</span>
+        <div class="pack-contenido"><h4>Signature</h4>
+        <p class="precio">1.100 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Todo lo del nivel Esencial</li>
+          <li><b>Sonorización para música en directo</b> (dúo/trío)</li>
+          <li>Guirnaldas de luz cálida sobre la terraza</li>
+          <li>Técnico dedicado durante todo el cóctel</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Saxofonista Chill Out · el directo que este pack sonoriza</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- INTERLUDIO -->
+  <section class="interludio">
+    <p class="reveal">«La mejor producción es la que ningún invitado recuerda haber visto. Solo recuerdan cómo sonó y cómo se vio.»</p>
+  </section>
+
+  <!-- ZONA 03 · BANQUETE -->
+  <section class="zona wrap" id="banquete">
+    <div class="reveal">
+      <div class="zona-head"><span class="num">N.º 03</span><h3>El <em>salón</em></h3></div>
+      <p class="zona-momento">🍽️ 20:00 · El banquete</p>
+      <div class="zona-media">
+        <div class="zona-foto" style="background-image: url('https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1800&q=80');"></div>
+        <div class="zona-texto">
+          <p>El banquete alterna conversación, discursos, vídeos y emoción. Garantizamos que cada palabra se entienda en todas las mesas y que la luz acompañe: cálida durante la cena, protagonista en los discursos.</p>
+          <p class="detalle"><b>Lo que nadie ve:</b> regiduría con el catering. Cada plato, cada vídeo y cada discurso entra a su hora, con su luz y su sonido.</p>
+        </div>
+      </div>
+      <p class="zona-foto-pie">Foto de ejemplo — en la propuesta real: montaje de EB en el salón del castillo.</p>
+    </div>
+    <div class="packs reveal" data-zona="Banquete · Salón">
+      <article class="pack" data-precio="1200" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/banquete-esencial.jpg" data-src="/bodas/media/packs/banquete-esencial.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel I</span>
+        <div class="pack-contenido"><h4>Esencial</h4>
+        <p class="precio">1.200 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Sonorización completa del salón</li>
+          <li>2 micros inalámbricos para discursos</li>
+          <li>Pantalla y proyector para vídeos</li>
+          <li>Técnico dedicado</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Banda de Jazz Vintage · el banquete, con banda sonora</p>
+        </div>
+      </article>
+      <article class="pack sel" data-precio="1900" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/banquete-signature.jpg" data-src="/bodas/media/packs/banquete-signature.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel II · El más elegido</span>
+        <div class="pack-contenido"><h4>Signature</h4>
+        <p class="precio">1.900 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Todo lo del nivel Esencial</li>
+          <li><b>Uplighting arquitectónico del salón</b></li>
+          <li>Luz puntual para presidencia y discursos</li>
+          <li>Pantalla LED en lugar de proyector</li>
+          <li>Regiduría de momentos clave con el catering</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Barcelona Video Mapping · lo que la luz hace en un salón</p>
+        </div>
+      </article>
+      <article class="pack" data-precio="2900" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/banquete-premium.jpg" data-src="/bodas/media/packs/banquete-premium.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel III</span>
+        <div class="pack-contenido"><h4>Premium</h4>
+        <p class="precio">2.900 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Todo lo del nivel Signature</li>
+          <li><b>Diseño de luz a medida</b> (escenas por momento)</li>
+          <li>Entrada de novios con efecto preparado</li>
+          <li>Segundo técnico (sonido + luz en paralelo)</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Holovortex · un efecto así puede abrir vuestra entrada</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- ZONA 04 · FIESTA -->
+  <section class="zona wrap" id="fiesta">
+    <div class="reveal">
+      <div class="zona-head"><span class="num">N.º 04</span><h3>La <em>noche</em></h3></div>
+      <p class="zona-momento">🎆 23:30 · La fiesta</p>
+      <div class="zona-media">
+        <div class="zona-foto" style="background-image: url('https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1800&q=80');"></div>
+        <div class="zona-texto">
+          <p>Cuando cae la noche, el castillo cambia de registro. Montamos la pista como un pequeño club: sonido con cuerpo pero controlado —conocemos los límites acústicos del recinto— y luz que llena la pista.</p>
+          <p class="detalle"><b>Lo que nadie ve:</b> limitamos y medimos el sonido según la normativa del recinto. La fiesta dura hasta el final porque nadie tiene que pararla.</p>
+        </div>
+      </div>
+      <p class="zona-foto-pie">Foto de ejemplo — en la propuesta real: montaje de EB en la zona de baile del castillo.</p>
+    </div>
+    <div class="packs reveal" data-zona="Fiesta · La noche">
+      <article class="pack" data-precio="1500" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/fiesta-esencial.jpg" data-src="/bodas/media/packs/fiesta-esencial.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel I</span>
+        <div class="pack-contenido"><h4>Esencial</h4>
+        <p class="precio">1.500 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>DJ profesional (4 horas)</li>
+          <li>Equipo de sonido de pista</li>
+          <li>Iluminación de baile básica</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Grupo de Rumba Catalana · la pista, en marcha</p>
+        </div>
+      </article>
+      <article class="pack sel" data-precio="2400" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/fiesta-signature.jpg" data-src="/bodas/media/packs/fiesta-signature.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel II · El más elegido</span>
+        <div class="pack-contenido"><h4>Signature</h4>
+        <p class="precio">2.400 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Todo lo del nivel Esencial</li>
+          <li><b>DJ + sesión preparada con vosotros</b></li>
+          <li>Luz de pista programada (cabezas móviles)</li>
+          <li>Niebla baja para el primer baile</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Bailarines LED · la pista llena de luz programada</p>
+        </div>
+      </article>
+      <article class="pack" data-precio="3600" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/fiesta-premium.jpg" data-src="/bodas/media/packs/fiesta-premium.mp4" aria-hidden="true"></video>
+        <span class="check">✓</span>
+        <span class="nivel">Nivel III</span>
+        <div class="pack-contenido"><h4>Premium</h4>
+        <p class="precio">3.600 € <small>desde</small></p><p class="iva">IVA no incluido</p>
+        <ul>
+          <li>Todo lo del nivel Signature</li>
+          <li><b>Show de apertura de pista</b> (catálogo EB)</li>
+          <li>Chispas frías para la entrada o el primer baile</li>
+          <li>Hora extra de DJ incluida</li>
+        </ul>
+          <p class="clip-de">▶ Clip real: Show Violín Láser · la apertura de pista de este pack</p>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- PRODUCCIONES (shorts de shows reales de EB) -->
+  <section class="prods" id="shows">
+    <div class="wrap reveal">
+      <span class="label">🎬 Producción propia · Vídeos reales</span>
+      <h2>Momentos <em>WOW</em> que ya hemos producido</h2>
+      <p class="sub">Todo esto es nuestro, con nuestros artistas y nuestra técnica. Elegid el momento y lo integramos en el mismo montaje de vuestra boda, sin un proveedor más.</p>
+    </div>
+    <div class="reel reveal" id="reel"></div>
+    <p class="reel-pista">Desliza para ver más → · toca un vídeo para reproducirlo</p>
+  </section>
+
+  <!-- CRONOLOGÍA -->
+  <section class="crono">
+    <div class="wrap reveal">
+      <span class="label" style="color: var(--oro);">Vuestro día</span>
+      <h2>Una sola producción, de principio a fin</h2>
+      <p class="sub">Un único equipo monta, opera y desmonta las cuatro zonas. Vosotros no veis cables ni cambios: solo que todo suena y luce cuando toca.</p>
+      <ol>
+        <li><span class="hora">10:00</span><div class="que"><b>🚚 Montaje</b><span>Llegamos al castillo, montamos las cuatro zonas y probamos sonido antes de que llegue nadie.</span></div></li>
+        <li><span class="hora">17:00</span><div class="que"><b>💍 Ceremonia · Jardines</b><span>Microfonía lista, músicos probados, música de entrada a vuestra señal.</span></div></li>
+        <li><span class="hora">18:00</span><div class="que"><b>🥂 Cóctel · Terraza</b><span>Música ambiente y hora dorada. El equipo prepara el salón en paralelo.</span></div></li>
+        <li><span class="hora">20:00</span><div class="que"><b>🍽️ Banquete · Salón</b><span>Discursos, vídeos y luz que acompaña cada momento, coordinados con el catering.</span></div></li>
+        <li><span class="hora">23:30</span><div class="que"><b>🎆 Fiesta · La noche</b><span>Apertura de pista, DJ y cierre. Hasta la última canción.</span></div></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- INVERSIÓN -->
+  <section class="inversion wrap" id="inversion">
+    <div class="reveal">
+      <span class="label">Resumen de inversión</span>
+      <h2>Vuestra selección</h2>
+      <p class="sub">Este resumen refleja los packs que habéis tocado arriba. Cada nivel se puede ajustar: el precio final se cierra tras la visita técnica juntos en el castillo.</p>
+      <div class="inv-tabla" id="inv-tabla"></div>
+      <p class="inv-nota">IVA no incluido. Montaje, desmontaje y equipo humano incluidos en cada pack. El desglose técnico completo (equipos, potencias, rider) se entrega como anexo en PDF, para el castillo y para vuestro wedding planner.</p>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="cta">
+    <div class="wrap reveal">
+      <span class="label">Siguiente paso</span>
+      <h2>Visitemos <em>juntos</em> el castillo</h2>
+      <p>La mejor forma de decidir cada nivel es pasear las zonas con vosotros: una visita técnica de una hora, sin compromiso, y salís con el presupuesto cerrado.</p>
+      <a class="btn" href="mailto:hola@eventosbarcelona.com?subject=Boda%20en%20el%20Castell%20de%20Sant%20Mar%C3%A7al">🥂 Reservar visita técnica</a>
+      <span class="tel">hola@eventosbarcelona.com · eventosbarcelona.com</span>
+    </div>
+  </section>
+
+  <footer>
+    <div class="wrap">
+      <img src="/img/logo-eb-negativo.svg" alt="Eventos Barcelona">
+      <span>Eventos Barcelona · Proveedor técnico oficial del Castell de Sant Marçal · Propuesta válida 30 días</span>
+    </div>
+  </footer>
+
+  <!-- BARRA DE SELECCIÓN -->
+  <div class="selbar" id="selbar">
+    <span class="txt" id="selbar-txt">4 zonas · nivel Signature</span>
+    <span class="eur" id="selbar-eur">6.850 €</span>
+    <a href="#inversion">Ver resumen</a>
+  </div>
+
+  <!-- LIGHTBOX DE VÍDEO -->
+  <div class="video-modal" id="video-modal" role="dialog" aria-modal="true">
+    <button type="button" class="video-cerrar" id="video-cerrar" aria-label="Cerrar">×</button>
+    <div class="video-caja" id="video-caja"></div>
+    <span class="video-titulo" id="video-titulo"></span>
+  </div>
+
+  <canvas id="confeti" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:95;"></canvas>
+
+  <script>
+    'use strict';
+    const $id = (x) => document.getElementById(x);
+    const EUR = (n) => n.toLocaleString('es-ES') + ' €';
+
+    // ---------- confeti dorado ----------
+    const lienzo = $id('confeti'), ctx = lienzo.getContext('2d');
+    let parts = [];
+    function medirLienzo() { lienzo.width = innerWidth; lienzo.height = innerHeight; }
+    medirLienzo(); addEventListener('resize', medirLienzo);
+    const ORO = ['#c9a96a', '#e6cf9a', '#a9893f', '#f6f2ea'];
+    function confeti(x, y, n) {
+      for (let i = 0; i < n; i++) {
+        const a = Math.random() * Math.PI * 2, v = 2 + Math.random() * 5;
+        parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 3, g: 0.12 + Math.random() * 0.06,
+          s: 3 + Math.random() * 5, r: Math.random() * Math.PI, vr: (Math.random() - 0.5) * 0.3,
+          c: ORO[(Math.random() * ORO.length) | 0], vida: 70 + Math.random() * 40 });
+      }
+      if (!confeti.andando) { confeti.andando = true; requestAnimationFrame(pinta); }
+    }
+    function pinta() {
+      ctx.clearRect(0, 0, lienzo.width, lienzo.height);
+      parts = parts.filter((p) => p.vida > 0);
+      for (const p of parts) {
+        p.x += p.vx; p.y += p.vy; p.vy += p.g; p.r += p.vr; p.vida--;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.r);
+        ctx.globalAlpha = Math.min(1, p.vida / 30);
+        ctx.fillStyle = p.c; ctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); ctx.restore();
+      }
+      if (parts.length) requestAnimationFrame(pinta); else confeti.andando = false;
+    }
+
+    // ---------- barra de progreso + header flotante ----------
+    const header = $id('header');
+    addEventListener('scroll', () => {
+      const max = document.documentElement.scrollHeight - innerHeight;
+      $id('progreso').style.width = (max > 0 ? (scrollY / max) * 100 : 0) + '%';
+      header.classList.toggle('visible', scrollY > innerHeight * 0.85);
+      $id('selbar').classList.toggle('visible', scrollY > innerHeight * 1.2);
+    }, { passive: true });
+
+    // ---------- reveals ----------
+    const io = new IntersectionObserver((entries) => {
+      for (const e of entries) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+
+    // ---------- cifras que cuentan ----------
+    const ioNum = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        ioNum.unobserve(e.target);
+        const fin = parseInt(e.target.dataset.contar, 10);
+        if (fin === 0) { e.target.textContent = '0'; continue; }
+        const t0 = performance.now();
+        const paso = (t) => {
+          const p = Math.min((t - t0) / 1200, 1);
+          e.target.textContent = String(Math.round(fin * (1 - Math.pow(1 - p, 3))));
+          if (p < 1) requestAnimationFrame(paso);
+        };
+        requestAnimationFrame(paso);
+      }
+    }, { threshold: 0.6 });
+    document.querySelectorAll('[data-contar]').forEach((el) => ioNum.observe(el));
+
+    // ---------- selección de packs e inversión en vivo ----------
+    function nivelDe(pack) { return pack.querySelector('h4').textContent.trim(); }
+    function recalcular() {
+      let total = 0; const filas = []; const niveles = new Set();
+      document.querySelectorAll('.packs[data-zona]').forEach((grupo) => {
+        const sel = grupo.querySelector('.pack.sel');
+        if (!sel) return;
+        const precio = parseInt(sel.dataset.precio, 10);
+        total += precio; niveles.add(nivelDe(sel));
+        filas.push(`<div class="inv-fila"><div>${grupo.dataset.zona} <small>Pack ${nivelDe(sel)}</small></div><span class="eur">${EUR(precio)}</span></div>`);
+      });
+      filas.push(`<div class="inv-fila total"><div><strong>Total producción técnica</strong> <small>IVA no incluido · "desde", a cerrar en la visita técnica</small></div><span class="eur">${EUR(total)}</span></div>`);
+      $id('inv-tabla').innerHTML = filas.join('');
+      $id('selbar-eur').textContent = EUR(total);
+      $id('selbar-txt').textContent = '✨ 4 zonas · ' + (niveles.size === 1 ? 'nivel ' + [...niveles][0] : 'niveles combinados');
+    }
+    document.querySelectorAll('.packs[data-zona] .pack').forEach((pack) => {
+      const elegir = (ev) => {
+        const yaEstaba = pack.classList.contains('sel');
+        pack.closest('.packs').querySelectorAll('.pack').forEach((p) => p.classList.remove('sel'));
+        pack.classList.add('sel');
+        recalcular();
+        if (!yaEstaba) {
+          const r = pack.getBoundingClientRect();
+          confeti(r.left + r.width / 2, r.top + 40, 36);
+        }
+      };
+      pack.addEventListener('click', elegir);
+      pack.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
+    });
+    recalcular();
+
+    // ---------- vídeos de los packs: cargar y reproducir solo a la vista ----------
+    const ioVid = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) {
+          if (!v.getAttribute('src')) v.src = v.dataset.src;
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      }
+    }, { rootMargin: '150px' });
+    document.querySelectorAll('.pack video').forEach((v) => ioVid.observe(v));
+
+    // ---------- reel de producciones (shows reales del catálogo de EB) ----------
+    const SHOWS = [
+      { id: 't0D35zIefOY', nombre: 'W&S Trío de Violín', momento: '💍 Ceremonia' },
+      { id: 'ANMACDPBFus', nombre: 'Cantantes de Ópera', momento: '💍 Ceremonia' },
+      { id: 'ywevb_uOC8s', nombre: 'Saxofonista Chill Out', momento: '🥂 Cóctel' },
+      { id: 'w4cEYqY3m9U', nombre: 'Banda de Bossa Nova & Brazilian Jazz', momento: '🥂 Cóctel' },
+      { id: '2y9Rk-MOgbo', nombre: 'Show Violín Láser', momento: '✨ Apertura de pista' },
+      { id: 'XPlO5VNmDBc', nombre: 'Bailarines LED', momento: '🎆 Fiesta' },
+      { id: '4DNFFXRKK9E', nombre: 'Espectáculos de Flamenco', momento: '💃 Fiesta con alma' },
+      { id: 'KR8ayg8qo3g', nombre: 'Light Art Show', momento: '✨ Momento WOW' }
+    ];
+    $id('reel').innerHTML = SHOWS.map((s, i) => `
+      <div class="short" data-i="${i}" tabindex="0" role="button" aria-label="Ver vídeo: ${s.nombre}">
+        <img src="https://i.ytimg.com/vi/${s.id}/hqdefault.jpg" alt="${s.nombre}" loading="lazy">
+        <span class="play"></span>
+        <span class="info"><span class="momento">${s.momento}</span><span class="nombre">${s.nombre}</span></span>
+      </div>`).join('');
+
+    const modal = $id('video-modal');
+    function abrirVideo(i) {
+      const s = SHOWS[i];
+      $id('video-caja').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${s.id}?autoplay=1&rel=0" title="${s.nombre}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      $id('video-titulo').textContent = s.momento + ' · ' + s.nombre;
+      modal.classList.add('abierto');
+      document.body.style.overflow = 'hidden';
+    }
+    function cerrarVideo() {
+      modal.classList.remove('abierto');
+      $id('video-caja').innerHTML = '';
+      document.body.style.overflow = '';
+    }
+    $id('reel').addEventListener('click', (e) => { const c = e.target.closest('.short'); if (c) abrirVideo(+c.dataset.i); });
+    $id('reel').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const c = e.target.closest('.short'); if (c) { e.preventDefault(); abrirVideo(+c.dataset.i); }
+    });
+    $id('video-cerrar').addEventListener('click', cerrarVideo);
+    modal.addEventListener('click', (e) => { if (e.target === modal) cerrarVideo(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarVideo(); });
+
+    // Lluvia de confeti al llegar por primera vez al resumen de inversión.
+    const ioInv = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        if (!e.isIntersecting) continue;
+        ioInv.disconnect();
+        for (let i = 0; i < 5; i++) {
+          setTimeout(() => confeti(innerWidth * (0.15 + Math.random() * 0.7), innerHeight * 0.15, 30), i * 180);
+        }
+      }
+    }, { threshold: 0.35 });
+    ioInv.observe($id('inversion'));
+  </script>
+</body>
+</html>
