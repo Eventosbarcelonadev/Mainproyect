@@ -146,32 +146,41 @@
     .zona-texto .detalle b { font-weight: 500; }
     .zona-foto-pie { font-size: 12px; color: var(--gris); margin-bottom: 40px; }
 
-    /* ---------- packs seleccionables ---------- */
-    .packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
-    .packs.dos { grid-template-columns: repeat(2, 1fr); max-width: 780px; }
+    /* ---------- packs seleccionables: cada nivel es un short ----------
+       Tarjeta vertical 9:16 con un clip real de una producción de EB de
+       fondo (bodas/media/packs/, self-hosted); se reproduce al entrar en
+       pantalla y la tarjeta se elige tocándola. */
+    .packs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; max-width: 920px; margin: 0 auto; }
+    .packs.dos { grid-template-columns: repeat(2, 1fr); max-width: 620px; }
     .pack {
-      background: #fff; border: 1px solid var(--linea); padding: 28px 26px 24px;
-      cursor: pointer; position: relative; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s;
-      display: flex; flex-direction: column;
+      aspect-ratio: 9 / 16; position: relative; overflow: hidden; border-radius: 18px;
+      background: #0c0b0a; color: var(--crema); border: 2px solid transparent;
+      cursor: pointer; transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
     }
-    .pack:hover { transform: translateY(-3px); box-shadow: 0 14px 34px rgba(18,17,16,0.08); }
+    .pack:hover { transform: translateY(-5px); box-shadow: 0 20px 44px rgba(18,17,16,0.3); }
+    .pack video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.9; transition: opacity 0.3s, transform 0.4s; }
+    .pack:hover video { opacity: 1; transform: scale(1.04); }
+    .pack::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(8,7,6,0.92) 0%, rgba(8,7,6,0.35) 42%, rgba(8,7,6,0.15) 60%, transparent 78%); pointer-events: none; }
     .pack .check {
-      position: absolute; top: 18px; right: 18px; width: 22px; height: 22px; border-radius: 50%;
-      border: 1px solid var(--linea); display: flex; align-items: center; justify-content: center;
-      font-size: 12px; color: transparent; transition: all 0.2s;
+      position: absolute; top: 14px; right: 14px; width: 26px; height: 26px; border-radius: 50%;
+      border: 1px solid rgba(246,242,234,0.55); background: rgba(12,11,10,0.4); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 13px; color: transparent; transition: all 0.2s; z-index: 3;
     }
-    .pack.sel { border-color: var(--oro-oscuro); box-shadow: 0 14px 34px rgba(169,137,63,0.14); }
-    .pack.sel .check { background: var(--oro-oscuro); border-color: var(--oro-oscuro); color: #fff; }
-    .pack .nivel { font-size: 11px; letter-spacing: 0.24em; text-transform: uppercase; color: var(--gris); font-weight: 500; }
-    .pack h4 { font-family: 'Fraunces', serif; font-size: 26px; font-weight: 400; margin: 6px 0 2px; }
-    .pack .precio { font-family: 'Fraunces', serif; font-size: 32px; margin: 8px 0 0; }
-    .pack .precio small { font-family: 'Inter', sans-serif; font-size: 13px; color: var(--gris); font-weight: 300; }
-    .pack .iva { font-size: 11px; color: var(--gris); margin-bottom: 16px; }
-    .pack ul { list-style: none; border-top: 1px solid var(--linea); padding-top: 14px; margin-top: auto; }
-    .pack li { font-size: 13.5px; color: var(--gris); padding: 4px 0 4px 18px; position: relative; }
-    .pack li::before { content: '·'; position: absolute; left: 2px; color: var(--oro-oscuro); font-weight: 600; }
-    .pack li b { color: var(--tinta); font-weight: 500; }
-    .packs-nota { font-size: 12px; color: var(--gris); margin-top: 14px; }
+    .pack.sel { border-color: var(--oro); box-shadow: 0 20px 44px rgba(201,169,106,0.3); }
+    .pack.sel .check { background: var(--oro); border-color: var(--oro); color: var(--negro); }
+    .pack-contenido { position: absolute; left: 16px; right: 16px; bottom: 14px; z-index: 2; }
+    .pack .nivel { font-size: 10px; letter-spacing: 0.22em; text-transform: uppercase; color: var(--oro); font-weight: 600; position: absolute; top: 18px; left: 16px; z-index: 2; text-shadow: 0 1px 6px rgba(0,0,0,0.6); }
+    .pack h4 { font-family: 'Fraunces', serif; font-size: 25px; font-weight: 400; }
+    .pack .precio { font-family: 'Fraunces', serif; font-size: 28px; margin: 2px 0 0; }
+    .pack .precio small { font-family: 'Inter', sans-serif; font-size: 12px; color: #cfc8ba; font-weight: 300; }
+    .pack .iva { font-size: 10px; color: #b5ad9d; margin-bottom: 10px; }
+    .pack .clip-de { font-size: 10px; color: #b5ad9d; margin-top: 8px; letter-spacing: 0.04em; }
+    .pack ul { list-style: none; border-top: 1px solid rgba(246,242,234,0.25); padding-top: 10px; }
+    .pack li { font-size: 12px; color: #d8d2c4; padding: 2.5px 0 2.5px 15px; position: relative; line-height: 1.45; }
+    .pack li::before { content: '·'; position: absolute; left: 1px; color: var(--oro); font-weight: 600; }
+    .pack li b { color: var(--crema); font-weight: 500; }
+    .packs-nota { font-size: 12px; color: var(--gris); margin-top: 14px; text-align: center; }
 
     /* ---------- interludio foto ---------- */
     .interludio {
@@ -277,7 +286,9 @@
     /* ---------- responsive ---------- */
     @media (max-width: 880px) {
       .zona-media { grid-template-columns: 1fr; }
-      .packs, .packs.dos { grid-template-columns: 1fr; }
+      /* En móvil los packs son un reel horizontal de shorts */
+      .packs, .packs.dos { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 12px; padding-bottom: 10px; max-width: none; }
+      .pack { flex: 0 0 68vw; scroll-snap-align: center; }
       .cifras .wrap { grid-template-columns: 1fr; }
       .cifra + .cifra { border-left: 0; border-top: 1px solid var(--linea); }
       .crono li { grid-template-columns: 80px 1fr; gap: 16px; }
@@ -362,8 +373,10 @@
     </div>
     <div class="packs reveal" data-zona="Ceremonia · Jardines">
       <article class="pack" data-precio="890" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/ceremonia-esencial.jpg" data-src="/bodas/media/packs/ceremonia-esencial.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel I</span><h4>Esencial</h4>
+        <span class="nivel">Nivel I</span>
+        <div class="pack-contenido"><h4>Esencial</h4>
         <p class="precio">890 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Sonorización del jardín (2 puntos)</li>
@@ -371,10 +384,14 @@
           <li>Música de entrada y salida operada</li>
           <li>Técnico dedicado</li>
         </ul>
+          <p class="clip-de">▶ Clip real: W&S Trío de Violín</p>
+        </div>
       </article>
       <article class="pack sel" data-precio="1450" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/ceremonia-signature.jpg" data-src="/bodas/media/packs/ceremonia-signature.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel II · El más elegido</span><h4>Signature</h4>
+        <span class="nivel">Nivel II · El más elegido</span>
+        <div class="pack-contenido"><h4>Signature</h4>
         <p class="precio">1.450 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Todo lo del nivel Esencial</li>
@@ -383,10 +400,14 @@
           <li>Grabación de audio de la ceremonia</li>
           <li>Micro de ambiente para el vídeo</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Cantantes de Ópera</p>
+        </div>
       </article>
       <article class="pack" data-precio="2200" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/ceremonia-premium.jpg" data-src="/bodas/media/packs/ceremonia-premium.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel III</span><h4>Premium</h4>
+        <span class="nivel">Nivel III</span>
+        <div class="pack-contenido"><h4>Premium</h4>
         <p class="precio">2.200 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Todo lo del nivel Signature</li>
@@ -394,6 +415,8 @@
           <li>Uplighting en la fachada del castillo</li>
           <li>Prueba con los músicos el día antes</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Light Art Show</p>
+        </div>
       </article>
     </div>
     <p class="packs-nota reveal">Tocad un pack para elegirlo: la inversión total se actualiza abajo.</p>
@@ -415,18 +438,24 @@
     </div>
     <div class="packs dos reveal" data-zona="Cóctel · Terraza">
       <article class="pack" data-precio="650" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/coctel-esencial.jpg" data-src="/bodas/media/packs/coctel-esencial.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel I</span><h4>Esencial</h4>
+        <span class="nivel">Nivel I</span>
+        <div class="pack-contenido"><h4>Esencial</h4>
         <p class="precio">650 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Música ambiente distribuida (vuestra playlist)</li>
           <li>Micro inalámbrico para brindis y sorpresas</li>
           <li>Iluminación cálida de la terraza</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Saxofonista Chill Out</p>
+        </div>
       </article>
       <article class="pack sel" data-precio="1100" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/coctel-signature.jpg" data-src="/bodas/media/packs/coctel-signature.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel II · El más elegido</span><h4>Signature</h4>
+        <span class="nivel">Nivel II · El más elegido</span>
+        <div class="pack-contenido"><h4>Signature</h4>
         <p class="precio">1.100 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Todo lo del nivel Esencial</li>
@@ -434,6 +463,8 @@
           <li>Guirnaldas de luz cálida sobre la terraza</li>
           <li>Técnico dedicado durante todo el cóctel</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Banda de Bossa Nova</p>
+        </div>
       </article>
     </div>
   </section>
@@ -459,8 +490,10 @@
     </div>
     <div class="packs reveal" data-zona="Banquete · Salón">
       <article class="pack" data-precio="1200" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/banquete-esencial.jpg" data-src="/bodas/media/packs/banquete-esencial.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel I</span><h4>Esencial</h4>
+        <span class="nivel">Nivel I</span>
+        <div class="pack-contenido"><h4>Esencial</h4>
         <p class="precio">1.200 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Sonorización completa del salón</li>
@@ -468,10 +501,14 @@
           <li>Pantalla y proyector para vídeos</li>
           <li>Técnico dedicado</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Banda de Jazz Vintage</p>
+        </div>
       </article>
       <article class="pack sel" data-precio="1900" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/banquete-signature.jpg" data-src="/bodas/media/packs/banquete-signature.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel II · El más elegido</span><h4>Signature</h4>
+        <span class="nivel">Nivel II · El más elegido</span>
+        <div class="pack-contenido"><h4>Signature</h4>
         <p class="precio">1.900 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Todo lo del nivel Esencial</li>
@@ -480,10 +517,14 @@
           <li>Pantalla LED en lugar de proyector</li>
           <li>Regiduría de momentos clave con el catering</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Barcelona Video Mapping</p>
+        </div>
       </article>
       <article class="pack" data-precio="2900" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/banquete-premium.jpg" data-src="/bodas/media/packs/banquete-premium.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel III</span><h4>Premium</h4>
+        <span class="nivel">Nivel III</span>
+        <div class="pack-contenido"><h4>Premium</h4>
         <p class="precio">2.900 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Todo lo del nivel Signature</li>
@@ -491,6 +532,8 @@
           <li>Entrada de novios con efecto preparado</li>
           <li>Segundo técnico (sonido + luz en paralelo)</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Holovortex · Mapping holográfico</p>
+        </div>
       </article>
     </div>
   </section>
@@ -511,18 +554,24 @@
     </div>
     <div class="packs reveal" data-zona="Fiesta · La noche">
       <article class="pack" data-precio="1500" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/fiesta-esencial.jpg" data-src="/bodas/media/packs/fiesta-esencial.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel I</span><h4>Esencial</h4>
+        <span class="nivel">Nivel I</span>
+        <div class="pack-contenido"><h4>Esencial</h4>
         <p class="precio">1.500 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>DJ profesional (4 horas)</li>
           <li>Equipo de sonido de pista</li>
           <li>Iluminación de baile básica</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Grupo de Rumba Catalana</p>
+        </div>
       </article>
       <article class="pack sel" data-precio="2400" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/fiesta-signature.jpg" data-src="/bodas/media/packs/fiesta-signature.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel II · El más elegido</span><h4>Signature</h4>
+        <span class="nivel">Nivel II · El más elegido</span>
+        <div class="pack-contenido"><h4>Signature</h4>
         <p class="precio">2.400 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Todo lo del nivel Esencial</li>
@@ -530,10 +579,14 @@
           <li>Luz de pista programada (cabezas móviles)</li>
           <li>Niebla baja para el primer baile</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Bailarines LED</p>
+        </div>
       </article>
       <article class="pack" data-precio="3600" tabindex="0">
+        <video muted loop playsinline preload="none" poster="/bodas/media/packs/fiesta-premium.jpg" data-src="/bodas/media/packs/fiesta-premium.mp4" aria-hidden="true"></video>
         <span class="check">✓</span>
-        <span class="nivel">Nivel III</span><h4>Premium</h4>
+        <span class="nivel">Nivel III</span>
+        <div class="pack-contenido"><h4>Premium</h4>
         <p class="precio">3.600 € <small>desde</small></p><p class="iva">IVA no incluido</p>
         <ul>
           <li>Todo lo del nivel Signature</li>
@@ -541,6 +594,8 @@
           <li>Chispas frías para la entrada o el primer baile</li>
           <li>Hora extra de DJ incluida</li>
         </ul>
+          <p class="clip-de">▶ Clip real: Show Violín Láser</p>
+        </div>
       </article>
     </div>
   </section>
@@ -714,15 +769,29 @@
     });
     recalcular();
 
+    // ---------- vídeos de los packs: cargar y reproducir solo a la vista ----------
+    const ioVid = new IntersectionObserver((entries) => {
+      for (const e of entries) {
+        const v = e.target;
+        if (e.isIntersecting) {
+          if (!v.getAttribute('src')) v.src = v.dataset.src;
+          v.play().catch(() => {});
+        } else {
+          v.pause();
+        }
+      }
+    }, { rootMargin: '150px' });
+    document.querySelectorAll('.pack video').forEach((v) => ioVid.observe(v));
+
     // ---------- reel de producciones (shows reales del catálogo de EB) ----------
     const SHOWS = [
       { id: 't0D35zIefOY', nombre: 'W&S Trío de Violín', momento: '💍 Ceremonia' },
       { id: 'ANMACDPBFus', nombre: 'Cantantes de Ópera', momento: '💍 Ceremonia' },
       { id: 'ywevb_uOC8s', nombre: 'Saxofonista Chill Out', momento: '🥂 Cóctel' },
-      { id: '0Y3LqqBdlQI', nombre: 'Banda de Soul & Bossa Nova', momento: '🥂 Cóctel' },
+      { id: 'w4cEYqY3m9U', nombre: 'Banda de Bossa Nova & Brazilian Jazz', momento: '🥂 Cóctel' },
       { id: '2y9Rk-MOgbo', nombre: 'Show Violín Láser', momento: '✨ Apertura de pista' },
       { id: 'XPlO5VNmDBc', nombre: 'Bailarines LED', momento: '🎆 Fiesta' },
-      { id: 'M2AgKaNTHic', nombre: 'Malabares de Fuego', momento: '🔥 Noche en el castillo' },
+      { id: '4DNFFXRKK9E', nombre: 'Espectáculos de Flamenco', momento: '💃 Fiesta con alma' },
       { id: 'KR8ayg8qo3g', nombre: 'Light Art Show', momento: '✨ Momento WOW' }
     ];
     $id('reel').innerHTML = SHOWS.map((s, i) => `
