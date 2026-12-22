@@ -1176,6 +1176,28 @@
     .doc-card .doc-resumen { font-size: 14px; color: #6b6b66; margin: 0; }
     .doc-card .doc-fecha { font-size: 12px; color: #98968f; margin-top: 8px; }
     .li-note { font-size: 12.5px; color: var(--gray); margin: 12px 0 0; }
+
+    /* Pestaña Leads: tarjetas comparativas y barras mensuales apiladas por fuente */
+    .lv-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+    .lv-card { background: var(--light); border-radius: 10px; padding: 14px 16px; }
+    .lv-lab { font-size: 11px; color: var(--gray); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 6px; }
+    .lv-num { font-size: 26px; font-weight: 700; font-variant-numeric: tabular-nums; line-height: 1.1; }
+    .lv-delta { font-size: 13px; font-weight: 600; margin-left: 6px; }
+    .lv-delta.up { color: #1d7a46; }
+    .lv-delta.down { color: #c0392b; }
+    .lv-sub { font-size: 12px; color: var(--gray); margin-top: 6px; }
+    .lv-chart { display: flex; align-items: flex-end; gap: 6px; height: 200px; padding-top: 20px; overflow-x: auto; }
+    .lv-col { flex: 1 0 26px; display: flex; flex-direction: column; justify-content: flex-end; height: 100%; min-width: 26px; }
+    .lv-col-num { font-size: 11.5px; font-weight: 600; text-align: center; color: var(--ink-2, var(--dark)); font-variant-numeric: tabular-nums; margin-bottom: 3px; }
+    .lv-col-bar { display: flex; flex-direction: column-reverse; border-radius: 4px 4px 0 0; overflow: hidden; }
+    .lv-col.actual .lv-col-bar { opacity: 0.75; }
+    .lv-col-bar i { display: block; }
+    .lv-col-mes { font-size: 11px; color: var(--gray); text-align: center; margin-top: 5px; white-space: nowrap; }
+    /* i.* para ganar a «.ob-leyenda i» también en la leyenda */
+    i.lv-f-linkedin { background: #2867b2; }
+    i.lv-f-web { background: var(--accent); }
+    i.lv-f-email { background: #e3b341; }
+    i.lv-f-otro { background: #c9c4bd; }
     .li-funnel { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
     .li-step { display: grid; grid-template-columns: 120px 1fr 64px 170px; align-items: center; gap: 12px; font-size: 13.5px; }
     .li-step-label { color: var(--ink-2); }
@@ -1215,6 +1237,7 @@
       <button class="tab" data-tab="propuestas">Propuestas</button>
       <button class="tab" data-tab="banco">Banco de imágenes</button>
       <button class="tab" data-tab="outbound">Outbound</button>
+      <button class="tab" data-tab="leads">Leads</button>
       <button class="tab" data-tab="docs">Docs</button>
     </div>
   </div>
@@ -1379,6 +1402,24 @@
           <h2 class="li-h">Newsletter</h2>
           <p class="ob-sub">Cada envío en su fecha, con cómo se veía. Pulsa la miniatura para abrirla entera.</p>
           <div id="ob-newsletter"></div>
+        </section>
+      </div>
+    </section>
+
+    <section id="tab-leads" class="tab-panel hidden">
+      <p class="li-fresh" id="lv-fresh"></p>
+      <div id="lv-loading" class="loading">Cargando…</div>
+      <div id="lv-body" class="hidden">
+        <section class="li-block">
+          <h2 class="li-h">Este mes</h2>
+          <div class="lv-cards" id="lv-cards"></div>
+          <p class="li-note">Las comparativas son a mismo día del mes, para comparar lo mismo: lo que llevaba cada mes a día de hoy.</p>
+        </section>
+        <section class="li-block">
+          <h2 class="li-h">Leads por mes</h2>
+          <p class="ob-sub">Cada lead es una oportunidad abierta en el pipeline Clientes (ventas) de GHL: alguien pidió presupuesto, viniera de LinkedIn, de la web, de hola@ o directamente a Xavi. Contados en el mes en que entraron.</p>
+          <div class="lv-chart" id="lv-chart"></div>
+          <div class="ob-leyenda" id="lv-leyenda"></div>
         </section>
       </div>
     </section>
@@ -1640,7 +1681,7 @@
     }
 
     // ---------- routing ----------
-    const VALID_TABS = ['artistas', 'proveedores', 'shows', 'propuestas', 'banco', 'outbound', 'docs'];
+    const VALID_TABS = ['artistas', 'proveedores', 'shows', 'propuestas', 'banco', 'outbound', 'leads', 'docs'];
     // La pestaña se llamaba LinkedIn: los enlaces viejos a #linkedin siguen abriéndola.
     const TAB_ALIAS = { linkedin: 'outbound' };
     function parseHash() {
@@ -4409,6 +4450,8 @@
         loadBanco();
       } else if (tab === 'outbound') {
         loadLinkedin();
+      } else if (tab === 'leads') {
+        loadLeads();
       } else if (tab === 'docs') {
         loadDocs();
       }
@@ -4581,6 +4624,70 @@
       const n = (state.linkedin.newsletters || []).find(x => (x.id || '') === b.dataset.nlMapa);
       if (n) abrirMapaClics(n);
     });
+
+    // ---------- LEADS ----------
+    // Evolución de leads: oportunidades del pipeline Clientes (ventas) de GHL por mes de
+    // entrada, con el mes en curso comparado contra el anterior y contra el mismo mes del
+    // año pasado a mismo día del mes (action=leads-evolucion lee GHL en el momento).
+    state.leads = { datos: null };
+    const LV_FUENTES = [['linkedin', 'LinkedIn'], ['web', 'Web'], ['email', 'Email (hola@)'], ['otro', 'Directo / otro']];
+    const lvMes = (mes, conAnyo) => new Date(mes + '-15T12:00:00').toLocaleDateString('es-ES', conAnyo ? { month: 'long', year: 'numeric' } : { month: 'short' });
+
+    async function loadLeads() {
+      $('lv-loading').classList.remove('hidden');
+      try {
+        const r = await fetch('/api/admin?action=leads-evolucion');
+        const d = await r.json();
+        $('lv-loading').classList.add('hidden');
+        if (!r.ok) { showError(d.error || 'Error'); return; }
+        state.leads.datos = d;
+        $('lv-body').classList.remove('hidden');
+        renderLeads();
+      } catch (err) {
+        $('lv-loading').classList.add('hidden');
+        showError(err.message);
+      }
+    }
+
+    function renderLeads() {
+      const d = state.leads.datos, c = d.comparativas;
+      $('lv-fresh').textContent = `GHL leído el ${liFecha(d.generado, true)} · ${liFmt(d.oportunidades)} leads desde ${lvMes(d.primer_mes || c.mes_actual.mes, true)}`;
+
+      const delta = (ahora, antes) => {
+        if (!antes) return '';
+        const p = Math.round(100 * (ahora - antes) / antes);
+        return `<span class="lv-delta ${p >= 0 ? 'up' : 'down'}">${p >= 0 ? '+' : ''}${p} %</span>`;
+      };
+      const card = (lab, num, extra, sub) => `<div class="lv-card"><div class="lv-lab">${escapeHtml(lab)}</div>
+        <div class="lv-num">${num}${extra || ''}</div>${sub ? `<div class="lv-sub">${escapeHtml(sub)}</div>` : ''}</div>`;
+      const ant = c.mes_anterior, anyo = c.anyo_anterior;
+      $('lv-cards').innerHTML = [
+        card(`Leads en ${lvMes(c.mes_actual.mes, true)}`, liFmt(c.mes_actual.total), '', `a día ${d.dia}`),
+        card(`${lvMes(ant.mes, true)}`, liFmt(ant.mismo_dia), delta(c.mes_actual.total, ant.mismo_dia),
+          ant.con_datos ? `a día ${d.dia} · el mes entero cerró con ${liFmt(ant.total)}` : 'sin datos de ese mes'),
+        card(`${lvMes(anyo.mes, true)}`, anyo.con_datos ? liFmt(anyo.mismo_dia) : '–', anyo.con_datos ? delta(c.mes_actual.total, anyo.mismo_dia) : '',
+          anyo.con_datos ? `a día ${d.dia} · el mes entero cerró con ${liFmt(anyo.total)}`
+            : `sin datos: los leads en GHL empiezan en ${lvMes(d.primer_mes || c.mes_actual.mes, true)}`)
+      ].join('');
+
+      // Barras apiladas por fuente, toda la serie desde el primer lead.
+      const meses = d.meses || [];
+      const max = Math.max(1, ...meses.map(m => m.total));
+      $('lv-chart').innerHTML = meses.map((m, i) => {
+        const detalle = LV_FUENTES.filter(([k]) => m.fuentes[k]).map(([k, lab]) => `${lab}: ${m.fuentes[k]}`).join(' · ');
+        const enCurso = m.mes === c.mes_actual.mes;
+        const titulo = `${lvMes(m.mes, true)}: ${m.total} leads${detalle ? ` (${detalle})` : ''}`
+          + (m.ganadas ? ` · ${m.ganadas} ganados` : '') + (enCurso ? ` · mes en curso, a día ${d.dia}` : '');
+        return `<div class="lv-col ${enCurso ? 'actual' : ''}" title="${escapeHtml(titulo)}">
+          <div class="lv-col-num">${m.total || ''}</div>
+          <div class="lv-col-bar">${LV_FUENTES.map(([k]) =>
+            m.fuentes[k] ? `<i class="lv-f-${k}" style="height:${(160 * m.fuentes[k] / max).toFixed(1)}px"></i>` : '').join('')}</div>
+          <div class="lv-col-mes">${lvMes(m.mes)}${(i === 0 || m.mes.endsWith('-01')) ? ` ’${m.mes.slice(2, 4)}` : ''}</div>
+        </div>`;
+      }).join('');
+      $('lv-leyenda').innerHTML = LV_FUENTES.map(([k, lab]) => `<span><i class="lv-f-${k}"></i>${lab}</span>`).join('')
+        + '<span>El mes en curso se pinta más claro: aún no ha acabado.</span>';
+    }
 
     // Mapa de clics: la newsletter tal cual se envió, con el % de clics encima de cada enlace. Los
     // clics los apunta /r (api/admin.js, clic); solo hay datos si el HTML se preparó con
