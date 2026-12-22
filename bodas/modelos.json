@@ -1,5 +1,12 @@
 [
   {
+    "id": "modelo-3-sant-marcal",
+    "titulo": "Modelo 3 · Inmersivo: cada nivel es un short 🎬",
+    "resumen": "Evolución del modelo 2: los 11 packs son tarjetas verticales con clips de 5 s de producciones reales de EB que se reproducen al verlas (en móvil, reel con scroll-snap), cada clip ligado a una partida del pack. Mantiene vídeo en el hero, selección en vivo, confeti y reel de shows.",
+    "fecha": "2026-12-22",
+    "archivo": "/bodas/modelo-3-sant-marcal.html"
+  },
+  {
     "id": "modelo-2-sant-marcal",
     "titulo": "Modelo 2 · Interactivo con vídeo y packs en vivo 🥂",
     "resumen": "Propuesta viva: hero con vídeo en bucle, la pareja toca los packs de cada zona y el total se recalcula al instante (con confeti dorado), contador de bodas, cronología y barra de selección flotante. Datos y fotos de ejemplo.",

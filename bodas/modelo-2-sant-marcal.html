@@ -183,6 +183,44 @@
     }
     .interludio p { font-family: 'Fraunces', serif; font-size: clamp(26px, 4vw, 44px); font-style: italic; color: var(--crema); max-width: 760px; line-height: 1.3; }
 
+    /* ---------- producciones (reel de shorts) ---------- */
+    .prods { background: var(--negro-2); padding: 110px 0; color: var(--crema); overflow: hidden; }
+    .prods .label { color: var(--oro); }
+    .prods h2 { font-size: clamp(36px, 5vw, 58px); font-weight: 300; margin: 16px 0 12px; }
+    .prods h2 em { font-style: italic; }
+    .prods .sub { color: #9a9284; max-width: 560px; margin-bottom: 44px; }
+    .reel { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 28px 22px; max-width: 1140px; margin: 0 auto; scrollbar-width: thin; scrollbar-color: var(--oro-oscuro) transparent; }
+    .short {
+      flex: 0 0 min(240px, 62vw); aspect-ratio: 9 / 16; scroll-snap-align: start;
+      position: relative; border-radius: 14px; overflow: hidden; cursor: pointer;
+      background: #000; border: 1px solid var(--linea-oscura);
+      transition: transform 0.25s ease, border-color 0.25s ease;
+    }
+    .short:hover { transform: translateY(-6px) scale(1.015); border-color: var(--oro-oscuro); }
+    .short img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.85; transition: opacity 0.25s, transform 6s ease; }
+    .short:hover img { opacity: 1; transform: scale(1.12); }
+    .short::after { content: ''; position: absolute; inset: 0; background: linear-gradient(to top, rgba(10,9,8,0.85) 0%, transparent 45%); }
+    .short .play {
+      position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+      width: 54px; height: 54px; border-radius: 50%; background: rgba(18,17,16,0.55);
+      border: 1px solid rgba(246,242,234,0.5); backdrop-filter: blur(4px);
+      display: flex; align-items: center; justify-content: center; z-index: 2; transition: all 0.25s;
+    }
+    .short .play::before { content: ''; margin-left: 4px; border-style: solid; border-width: 9px 0 9px 15px; border-color: transparent transparent transparent var(--crema); }
+    .short:hover .play { background: var(--oro-oscuro); border-color: var(--oro); }
+    .short .info { position: absolute; left: 14px; right: 14px; bottom: 14px; z-index: 2; }
+    .short .momento { font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--oro); font-weight: 600; display: block; margin-bottom: 4px; }
+    .short .nombre { font-family: 'Fraunces', serif; font-size: 19px; line-height: 1.15; color: var(--crema); }
+    .reel-pista { text-align: center; font-size: 12px; color: #9a9284; margin-top: 4px; }
+
+    /* lightbox de vídeo */
+    .video-modal { position: fixed; inset: 0; z-index: 120; background: rgba(10,9,8,0.92); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .video-modal.abierto { display: flex; }
+    .video-caja { width: min(960px, 96vw); aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; box-shadow: 0 30px 80px rgba(0,0,0,0.6); }
+    .video-caja iframe { width: 100%; height: 100%; border: 0; display: block; }
+    .video-cerrar { position: absolute; top: 20px; right: 26px; background: none; border: 0; color: var(--crema); font-size: 34px; cursor: pointer; line-height: 1; }
+    .video-titulo { position: absolute; bottom: 26px; left: 50%; transform: translateX(-50%); color: #cfc8ba; font-size: 14px; }
+
     /* ---------- cronología (oscuro) ---------- */
     .crono { background: var(--negro); color: var(--crema); padding: 120px 0; }
     .crono h2 { font-size: clamp(36px, 5vw, 58px); font-weight: 300; margin: 16px 0 14px; }
@@ -262,6 +300,7 @@
       <a href="#coctel">Cóctel</a>
       <a href="#banquete">Banquete</a>
       <a href="#fiesta">Fiesta</a>
+      <a href="#shows">Shows</a>
       <a href="#inversion">Inversión</a>
     </nav>
   </header>
@@ -506,6 +545,17 @@
     </div>
   </section>
 
+  <!-- PRODUCCIONES (shorts de shows reales de EB) -->
+  <section class="prods" id="shows">
+    <div class="wrap reveal">
+      <span class="label">🎬 Producción propia · Vídeos reales</span>
+      <h2>Momentos <em>WOW</em> que ya hemos producido</h2>
+      <p class="sub">Todo esto es nuestro, con nuestros artistas y nuestra técnica. Elegid el momento y lo integramos en el mismo montaje de vuestra boda, sin un proveedor más.</p>
+    </div>
+    <div class="reel reveal" id="reel"></div>
+    <p class="reel-pista">Desliza para ver más → · toca un vídeo para reproducirlo</p>
+  </section>
+
   <!-- CRONOLOGÍA -->
   <section class="crono">
     <div class="wrap reveal">
@@ -556,6 +606,13 @@
     <span class="txt" id="selbar-txt">4 zonas · nivel Signature</span>
     <span class="eur" id="selbar-eur">6.850 €</span>
     <a href="#inversion">Ver resumen</a>
+  </div>
+
+  <!-- LIGHTBOX DE VÍDEO -->
+  <div class="video-modal" id="video-modal" role="dialog" aria-modal="true">
+    <button type="button" class="video-cerrar" id="video-cerrar" aria-label="Cerrar">×</button>
+    <div class="video-caja" id="video-caja"></div>
+    <span class="video-titulo" id="video-titulo"></span>
   </div>
 
   <canvas id="confeti" style="position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:95;"></canvas>
@@ -656,6 +713,46 @@
       pack.addEventListener('keydown', (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); elegir(); } });
     });
     recalcular();
+
+    // ---------- reel de producciones (shows reales del catálogo de EB) ----------
+    const SHOWS = [
+      { id: 't0D35zIefOY', nombre: 'W&S Trío de Violín', momento: '💍 Ceremonia' },
+      { id: 'ANMACDPBFus', nombre: 'Cantantes de Ópera', momento: '💍 Ceremonia' },
+      { id: 'ywevb_uOC8s', nombre: 'Saxofonista Chill Out', momento: '🥂 Cóctel' },
+      { id: '0Y3LqqBdlQI', nombre: 'Banda de Soul & Bossa Nova', momento: '🥂 Cóctel' },
+      { id: '2y9Rk-MOgbo', nombre: 'Show Violín Láser', momento: '✨ Apertura de pista' },
+      { id: 'XPlO5VNmDBc', nombre: 'Bailarines LED', momento: '🎆 Fiesta' },
+      { id: 'M2AgKaNTHic', nombre: 'Malabares de Fuego', momento: '🔥 Noche en el castillo' },
+      { id: 'KR8ayg8qo3g', nombre: 'Light Art Show', momento: '✨ Momento WOW' }
+    ];
+    $id('reel').innerHTML = SHOWS.map((s, i) => `
+      <div class="short" data-i="${i}" tabindex="0" role="button" aria-label="Ver vídeo: ${s.nombre}">
+        <img src="https://i.ytimg.com/vi/${s.id}/hqdefault.jpg" alt="${s.nombre}" loading="lazy">
+        <span class="play"></span>
+        <span class="info"><span class="momento">${s.momento}</span><span class="nombre">${s.nombre}</span></span>
+      </div>`).join('');
+
+    const modal = $id('video-modal');
+    function abrirVideo(i) {
+      const s = SHOWS[i];
+      $id('video-caja').innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${s.id}?autoplay=1&rel=0" title="${s.nombre}" allow="autoplay; encrypted-media; fullscreen" allowfullscreen></iframe>`;
+      $id('video-titulo').textContent = s.momento + ' · ' + s.nombre;
+      modal.classList.add('abierto');
+      document.body.style.overflow = 'hidden';
+    }
+    function cerrarVideo() {
+      modal.classList.remove('abierto');
+      $id('video-caja').innerHTML = '';
+      document.body.style.overflow = '';
+    }
+    $id('reel').addEventListener('click', (e) => { const c = e.target.closest('.short'); if (c) abrirVideo(+c.dataset.i); });
+    $id('reel').addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      const c = e.target.closest('.short'); if (c) { e.preventDefault(); abrirVideo(+c.dataset.i); }
+    });
+    $id('video-cerrar').addEventListener('click', cerrarVideo);
+    modal.addEventListener('click', (e) => { if (e.target === modal) cerrarVideo(); });
+    addEventListener('keydown', (e) => { if (e.key === 'Escape') cerrarVideo(); });
 
     // Lluvia de confeti al llegar por primera vez al resumen de inversión.
     const ioInv = new IntersectionObserver((entries) => {
