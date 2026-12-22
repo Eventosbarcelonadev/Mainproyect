@@ -4701,7 +4701,11 @@
 
     function renderLeads() {
       const d = state.leads.datos, c = d.comparativas;
-      $('lv-fresh').textContent = `GHL leído el ${liFecha(d.generado, true)} · ${liFmt(d.oportunidades)} leads desde ${lvMes(d.primer_mes || c.mes_actual.mes, true)}`;
+      // La foto la renueva el cron diario de Vercel (6:30 de Madrid); si lleva más
+      // de un día sin renovarse, el cron está fallando.
+      const horas = (Date.now() - new Date(d.generado)) / 36e5;
+      $('lv-fresh').innerHTML = `GHL leído el ${escapeHtml(liFecha(d.generado, true))} · ${liFmt(d.oportunidades)} leads desde ${escapeHtml(lvMes(d.primer_mes || c.mes_actual.mes, true))}`
+        + (horas > 26 ? ` <span class="li-stale">⚠ Lleva ${Math.round(horas)} h sin renovarse: revisar el cron de Vercel</span>` : '');
 
       const delta = (ahora, antes) => {
         if (!antes) return '';
