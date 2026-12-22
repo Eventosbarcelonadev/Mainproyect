@@ -710,6 +710,77 @@ async function ghlLostProposals(req, res, env) {
   });
 }
 
+// GET /api/admin?action=leads-evolucion
+// Solo lectura. Evolución mensual de leads para la pestaña Leads del admin: cada
+// oportunidad del pipeline Clientes (ventas) de GHL es un lead (alguien pidió
+// presupuesto, venga de LinkedIn, de la web, de hola@ o directamente a Xavi),
+// contada en el mes en que se creó (hora de Madrid). Devuelve la serie mensual
+// con desglose por fuente y ganadas, y la comparativa del mes en curso con el
+// mes anterior y con el mismo mes del año pasado, a mismo día del mes.
+// Fuentes reales vistas el 22-dic-2026: «hola» y «EMAIL» (correo a hola@),
+// «Web Elementor · <página>» y «Form Cliente» (web), «LinkedIn», y vacío o
+// «Make» (creadas a mano o por automatización).
+function leadFuente(source) {
+  const s = String(source || '');
+  if (/linkedin/i.test(s)) return 'linkedin';
+  if (/hola|email|correo/i.test(s)) return 'email';
+  if (/elementor|form|web|contacto/i.test(s)) return 'web';
+  return 'otro';
+}
+async function leadsEvolucion(req, res, env) {
+  let ghl;
+  try { ghl = await fetchClientOpportunities(env); } catch (err) { return res.status(502).json({ error: err.message }); }
+  // Fecha local de Madrid (YYYY-MM-DD); en-CA da ese formato.
+  const fechaMadrid = (d) => (isNaN(d) ? null : d.toLocaleDateString('en-CA', { timeZone: 'Europe/Madrid' }));
+  const vacio = (mes) => ({ mes, total: 0, ganadas: 0, fuentes: { linkedin: 0, web: 0, email: 0, otro: 0 } });
+  const meses = new Map(); // 'YYYY-MM' → mes ± _dias (día del mes de cada lead)
+  for (const o of ghl.opportunities) {
+    const f = fechaMadrid(new Date(o.createdAt));
+    if (!f) continue;
+    const clave = f.slice(0, 7);
+    let m = meses.get(clave);
+    if (!m) { m = { ...vacio(clave), _dias: [] }; meses.set(clave, m); }
+    m.total += 1;
+    // El pipeline no usa status=won: las ganadas están en la etapa Won.
+    if (o.status === 'won' || /\bwon\b|ganad/i.test(ghl.stages.get(o.pipelineStageId) || '')) m.ganadas += 1;
+    m.fuentes[leadFuente(o.source)] += 1;
+    m._dias.push(Number(f.slice(8, 10)));
+  }
+  const hoy = fechaMadrid(new Date());
+  const diaHoy = Number(hoy.slice(8, 10));
+  const mesActual = hoy.slice(0, 7);
+  // 'YYYY-MM' n meses antes (n negativo avanza).
+  const mesAntes = (mes, n) => {
+    const d = new Date(Date.UTC(Number(mes.slice(0, 4)), Number(mes.slice(5, 7)) - 1 - n, 1));
+    return `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+  };
+  const aMismoDia = (mes) => { const m = meses.get(mes); return m ? m._dias.filter(d => d <= diaHoy).length : 0; };
+  const totalMes = (mes) => { const m = meses.get(mes); return m ? m.total : 0; };
+
+  // Serie continua (con los meses a cero) desde el primer lead hasta hoy.
+  const claves = [...meses.keys()].sort();
+  const serie = [];
+  for (let mes = claves[0] || mesActual; mes <= mesActual; mes = mesAntes(mes, -1)) {
+    const { _dias, ...m } = meses.get(mes) || vacio(mes);
+    serie.push(m);
+  }
+  const primerMes = claves[0] || null;
+  const conDatos = (mes) => !!primerMes && mes >= primerMes;
+  return res.status(200).json({
+    success: true,
+    generado: new Date().toISOString(),
+    oportunidades: ghl.opportunities.length,
+    dia: diaHoy,
+    primer_mes: primerMes,
+    meses: serie,
+    comparativas: {
+      mes_actual: { mes: mesActual, total: totalMes(mesActual) },
+      mes_anterior: { mes: mesAntes(mesActual, 1), mismo_dia: aMismoDia(mesAntes(mesActual, 1)), total: totalMes(mesAntes(mesActual, 1)), con_datos: conDatos(mesAntes(mesActual, 1)) },
+      anyo_anterior: { mes: mesAntes(mesActual, 12), mismo_dia: aMismoDia(mesAntes(mesActual, 12)), total: totalMes(mesAntes(mesActual, 12)), con_datos: conDatos(mesAntes(mesActual, 12)) }
+    }
+  });
+}
+
 // GET /api/admin?action=proposal-views&id=<proposalId>[&limit=1000]
 // Eventos que registra api/track-proposal.js en la vista cliente, agrupados por
 // visita (session_id) para el diálogo "Aperturas" de /admin, más un resumen de
@@ -3708,6 +3779,7 @@ export default async function handler(req, res) {
       if (action === 'list-proposals') return listProposals(req, res, env);
       if (action === 'proposal-views') return proposalViews(req, res, env);
       if (action === 'ghl-lost-proposals') return ghlLostProposals(req, res, env);
+      if (action === 'leads-evolucion') return leadsEvolucion(req, res, env);
       if (action === 'get-artista-detail') return getArtistaDetail(req, res, env);
       if (action === 'shows-pending') return showsPending(req, res, env);
       if (action === 'search-ghl-artistas') return searchGhlArtistas(req, res, env);
