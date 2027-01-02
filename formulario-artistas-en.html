@@ -1058,6 +1058,39 @@
                 <option value="+32">&#127463;&#127466; +32</option>
                 <option value="+41">&#127464;&#127469; +41</option>
                 <option value="+1">&#127482;&#127480; +1</option>
+                <option value="+376">&#127462;&#127465; +376</option>
+                <option value="+356">&#127474;&#127481; +356</option>
+                <option value="+353">&#127470;&#127466; +353</option>
+                <option value="+352">&#127473;&#127482; +352</option>
+                <option value="+43">&#127462;&#127481; +43</option>
+                <option value="+45">&#127465;&#127472; +45</option>
+                <option value="+46">&#127480;&#127466; +46</option>
+                <option value="+47">&#127475;&#127476; +47</option>
+                <option value="+48">&#127477;&#127473; +48</option>
+                <option value="+358">&#127467;&#127470; +358</option>
+                <option value="+30">&#127468;&#127479; +30</option>
+                <option value="+36">&#127469;&#127482; +36</option>
+                <option value="+40">&#127479;&#127476; +40</option>
+                <option value="+420">&#127464;&#127487; +420</option>
+                <option value="+380">&#127482;&#127462; +380</option>
+                <option value="+359">&#127463;&#127468; +359</option>
+                <option value="+385">&#127469;&#127479; +385</option>
+                <option value="+90">&#127481;&#127479; +90</option>
+                <option value="+212">&#127474;&#127462; +212</option>
+                <option value="+972">&#127470;&#127473; +972</option>
+                <option value="+971">&#127462;&#127466; +971</option>
+                <option value="+91">&#127470;&#127475; +91</option>
+                <option value="+61">&#127462;&#127482; +61</option>
+                <option value="+55">&#127463;&#127479; +55</option>
+                <option value="+54">&#127462;&#127479; +54</option>
+                <option value="+52">&#127474;&#127485; +52</option>
+                <option value="+57">&#127464;&#127476; +57</option>
+                <option value="+56">&#127464;&#127473; +56</option>
+                <option value="+51">&#127477;&#127466; +51</option>
+                <option value="+58">&#127483;&#127466; +58</option>
+                <option value="+593">&#127466;&#127464; +593</option>
+                <option value="+598">&#127482;&#127486; +598</option>
+                <option value="+53">&#127464;&#127482; +53</option>
               </select>
               <input type="tel" id="a-phone" placeholder="600 000 000" style="flex: 1;">
             </div>
@@ -1532,14 +1565,7 @@
 
         // Phone: split prefix and number
         if (data.telefono) {
-          const prefixes = ['+351', '+34', '+33', '+44', '+49', '+39', '+31', '+32', '+41', '+1'];
-          const matchedPrefix = prefixes.find(p => data.telefono.startsWith(p));
-          if (matchedPrefix) {
-            document.getElementById('a-prefix').value = matchedPrefix;
-            document.getElementById('a-phone').value = data.telefono.slice(matchedPrefix.length);
-          } else {
-            document.getElementById('a-phone').value = data.telefono;
-          }
+          setFullPhone(data.telefono);
         }
 
         // Step 2: Disciplines — preselect chips in the multiselect (artista)
@@ -1638,14 +1664,7 @@
 
       const tel = params.get('telefono');
       if (tel) {
-        const prefixes = ['+351', '+34', '+33', '+44', '+49', '+39', '+31', '+32', '+41', '+1'];
-        const matched = prefixes.find(p => tel.startsWith(p));
-        if (matched) {
-          document.getElementById('a-prefix').value = matched;
-          document.getElementById('a-phone').value = tel.slice(matched.length).trim();
-        } else {
-          document.getElementById('a-phone').value = tel;
-        }
+        setFullPhone(tel);
       }
 
       // When arriving from /unete-al-equipo/ with prefill, do NOT skip step 0
@@ -1901,6 +1920,25 @@
       }
     }
 
+    // Si la persona ya escribe su prefijo (+356... o 00356...), manda ese y no el del desplegable.
+    function getFullPhone() {
+      const num = (document.getElementById('a-phone')?.value || '').trim();
+      if (!num) return '';
+      if (/^(\+|00)/.test(num)) return num.replace(/^00/, '+');
+      return (document.getElementById('a-prefix')?.value || '+34') + num;
+    }
+
+    // Reparte un teléfono completo entre el desplegable y la casilla.
+    function setFullPhone(tel) {
+      const t = String(tel).trim();
+      const select = document.getElementById('a-prefix');
+      const prefix = Array.from(select.options).map(o => o.value)
+        .sort((a, b) => b.length - a.length)
+        .find(p => t.startsWith(p));
+      if (prefix) select.value = prefix;
+      document.getElementById('a-phone').value = prefix ? t.slice(prefix.length).trim() : t;
+    }
+
     async function submitForm() {
       const btn = document.querySelector('.btn-submit');
       btn.textContent = 'Submitting...';
@@ -1963,7 +2001,7 @@
         nombreArtistico: document.getElementById('a-nombre')?.value || '',
         compania: document.getElementById('a-compania')?.value || '',
         email: document.getElementById('a-email')?.value || '',
-        telefono: (document.getElementById('a-prefix')?.value || '+34') + (document.getElementById('a-phone')?.value || ''),
+        telefono: getFullPhone(),
         ciudad: document.getElementById('a-ciudad')?.value || '',
         disciplinas,
         subcategorias,
@@ -1987,16 +2025,34 @@
         comentarios: document.getElementById('a-comentarios')?.value || ''
       };
 
+      let submitFailed = false;
       try {
         const res = await fetch('/api/lead-artista', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify(payload)
         });
-        const result = await res.json();
-        if (!result.success) console.error('GHL error:', result);
+        const result = await res.json().catch(() => null);
+        if (!res.ok || !result || !result.success) {
+          submitFailed = true;
+          console.error('Lead artista error:', { status: res.status, result });
+        }
       } catch (err) {
+        submitFailed = true;
         console.error('Submit error:', err);
+      }
+
+      document.querySelectorAll('#step-4 .submit-error').forEach(e => e.remove());
+      if (submitFailed) {
+        btn.disabled = false;
+        btn.textContent = updateToken ? 'Update my profile' : (profileType === 'proveedor' ? 'Submit my listing' : 'Submit my profile');
+        const msg = document.createElement('div');
+        msg.className = 'field-error submit-error';
+        msg.style.textAlign = 'center';
+        msg.style.marginTop = '12px';
+        msg.textContent = 'We could not save your profile. Please try again in a few seconds or write to hola@eventosbarcelona.com.';
+        document.querySelector('#step-4 .form-actions').after(msg);
+        return;
       }
 
       // Show success — adapt message for updates

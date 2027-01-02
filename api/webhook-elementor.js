@@ -1,4 +1,5 @@
 import { completarUtm } from '../lib/origen-trafico.js';
+import { upsertContacto, notaTelefono } from '../lib/ghl-contacto.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -273,12 +274,7 @@ export default async function handler(req, res) {
       ]
     };
 
-    const contactRes = await fetch(`${API}/contacts/upsert`, {
-      method: 'POST',
-      headers: HEADERS,
-      body: JSON.stringify(contactBody)
-    });
-    const contactData = await contactRes.json();
+    const { data: contactData, telefonoRechazado } = await upsertContacto({ api: API, headers: HEADERS, body: contactBody });
     console.log('GHL contact response:', JSON.stringify(contactData));
 
     if (!contactData.contact?.id) {
@@ -288,6 +284,7 @@ export default async function handler(req, res) {
     }
 
     const contactId = contactData.contact.id;
+    if (telefonoRechazado) await postContactNote(contactId, notaTelefono(telefonoRechazado));
     const isExistingContact = !(contactData.new === true || contactData.isNew === true);
 
     // Spec: si contacto ya existía, notificar a Xavi (workflow GHL)

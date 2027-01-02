@@ -1,4 +1,5 @@
 import { completarUtm } from '../lib/origen-trafico.js';
+import { upsertContacto, notaTelefono } from '../lib/ghl-contacto.js';
 
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
@@ -161,18 +162,14 @@ export default async function handler(req, res) {
         ]
       };
 
-      const contactRes = await fetch(`${API}/contacts/upsert`, {
-        method: 'POST',
-        headers: HEADERS,
-        body: JSON.stringify(contactBody)
-      });
-      const contactData = await contactRes.json();
+      const { data: contactData, telefonoRechazado } = await upsertContacto({ api: API, headers: HEADERS, body: contactBody });
 
       if (!contactData.contact?.id) {
         return res.status(500).json({ error: 'Failed to create partial contact', details: contactData });
       }
 
       const contactId = contactData.contact.id;
+      if (telefonoRechazado) await postContactNote(contactId, notaTelefono(telefonoRechazado));
 
       // Solo crear oportunidad si el contacto es nuevo (evita duplicar en reintentos).
       // La opp se crea en stage New Lead (el pipeline ya no tiene "Missing Info"
@@ -301,16 +298,14 @@ export default async function handler(req, res) {
     // transitorio de GHL (429/5xx) rompía el lead entero, en silencio.
     // Bug 2026-07-13 (Sanjeev De). 3 intentos con backoff.
     let contactData = null;
+    let telefonoRechazado = '';
     for (let attempt = 0; attempt < 3; attempt++) {
       try {
-        const contactRes = await fetch(`${API}/contacts/upsert`, {
-          method: 'POST',
-          headers: HEADERS,
-          body: JSON.stringify(contactBody)
-        });
-        contactData = await contactRes.json();
+        const alta = await upsertContacto({ api: API, headers: HEADERS, body: contactBody });
+        contactData = alta.data;
+        telefonoRechazado = alta.telefonoRechazado;
         if (contactData?.contact?.id) break;
-        console.error(`contacts/upsert intento ${attempt + 1} sin id:`, contactRes.status, JSON.stringify(contactData).slice(0, 200));
+        console.error(`contacts/upsert intento ${attempt + 1} sin id:`, alta.status, JSON.stringify(contactData).slice(0, 200));
       } catch (e) {
         console.error(`contacts/upsert intento ${attempt + 1} error:`, e.message);
       }
@@ -330,6 +325,7 @@ export default async function handler(req, res) {
     }
 
     const contactId = contactData.contact.id;
+    if (telefonoRechazado) await postContactNote(contactId, notaTelefono(telefonoRechazado));
     const isExistingContact = !(contactData.new === true || contactData.isNew === true);
 
     // Spec: si contacto ya existía, notificar a Xavi (workflow GHL)

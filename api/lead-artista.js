@@ -1,3 +1,5 @@
+import { upsertContacto, notaTelefono } from '../lib/ghl-contacto.js';
+
 export default async function handler(req, res) {
   res.setHeader('Access-Control-Allow-Origin', '*');
   res.setHeader('Access-Control-Allow-Methods', 'POST, OPTIONS');
@@ -179,18 +181,15 @@ export default async function handler(req, res) {
       ]
     };
 
-    const contactRes = await fetch(`${API}/contacts/upsert`, {
-      method: 'POST',
-      headers: HEADERS,
-      body: JSON.stringify(contactBody)
-    });
-    const contactData = await contactRes.json();
+    const { data: contactData, telefonoRechazado } = await upsertContacto({ api: API, headers: HEADERS, body: contactBody });
 
     if (!contactData.contact?.id) {
+      console.error('contacts/upsert sin id:', JSON.stringify(contactData).slice(0, 200));
       return res.status(500).json({ error: 'Failed to create contact', details: contactData });
     }
 
     const contactId = contactData.contact.id;
+    if (telefonoRechazado) await postContactNote(contactId, notaTelefono(telefonoRechazado));
     const isExistingContact = !(contactData.new === true || contactData.isNew === true);
 
     // Spec: si form normal + contacto ya existía, notificar a Xavi (workflow GHL).
